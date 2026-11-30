@@ -1,0 +1,21 @@
+name: Auto Unzip
+on:
+  push:
+    paths:
+      - 'nexus-24-7-enterprise.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract ZIP and clean up
+        run: |
+          unzip -o nexus-24-7-enterprise.zip -d .
+          rm -f nexus-24-7-enterprise.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Auto-extract nexus-24-7-enterprise.zip [skip ci]" || exit 0
+          git push
