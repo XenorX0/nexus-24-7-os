@@ -1,4 +1,0 @@
-@media print {
-  header, aside, nav, #toastBox, button { display: none !important; }
-  html, body, main, section { height: auto !important; overflow: visible !important; background: #FFFFFF !important; color: #000000 !important; }
-}
