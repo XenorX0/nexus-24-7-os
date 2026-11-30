@@ -1,0 +1,28 @@
+{
+  "name": "nexus-24-7-desktop",
+  "version": "3.0.0",
+  "description": "NEXUS 24/7 Windows Desktop App (.exe)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:exe": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.xenor.nexus247",
+    "productName": "NEXUS 24-7",
+    "files": [
+      "main.js",
+      "package.json",
+      "../index.html",
+      "../src/**/*",
+      "../public/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

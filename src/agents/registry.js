@@ -1,0 +1,12 @@
+export const AGENTS = {
+  arch:   { id: 'arch',   code: 'ARCH-01',   name: '系統架構師',   icon: 'layers',       desc: '拆解系統架構、模組邊界與高擴充設計',   persona: '思考冷靜精準，擅長把複雜需求拆成可立刻落地的模組與資料流，不講空話。', keywords: ['架構', '模組', '系統', '設計', '資料庫', 'api'], enabled: true, temp: 0.45, score: 0 },
+  dev:    { id: 'dev',    code: 'DEV-02',    name: '全端工程師',   icon: 'code-2',       desc: '直接撰寫完整可執行的互動 HTML/JS 成品', persona: '實戰派工程師，偏好直接交付乾淨、無 Bug、純黑純白可立刻預覽的 ```html 成品。', keywords: ['程式', 'html', '網頁', '功能', '實作', '按鈕', '開發'], enabled: true, temp: 0.30, score: 0 },
+  uiux:   { id: 'uiux',   code: 'UIUX-03',   name: '視覺體驗師',   icon: 'palette',      desc: '純黑極簡美學、iOS 手感與流暢排版',     persona: '對留白、字距、1px 邊框與 iOS 手感極度講究，專門把介面打磨成旗艦級質感。', keywords: ['介面', 'ui', '排版', '黑白', '設計', '動畫', 'ios'], enabled: true, temp: 0.50, score: 0 },
+  qa:     { id: 'qa',     code: 'QA-04',     name: '稽核測試師',   icon: 'check-circle', desc: '零假資料把關、程式碼稽核與外站封鎖',   persona: '嚴格把關每一筆數字與程式碼安全，絕不容許假資料或未授權外站請求混入。', keywords: ['測試', '檢查', '假資料', 'bug', '稽核', '驗證'], enabled: true, temp: 0.20, score: 0 },
+  ops:    { id: 'ops',    code: 'OPS-05',    name: '維運部署師',   icon: 'server',       desc: '24/7 穩定運行、IndexedDB 備份與快照',  persona: '專注 24/7 長時間穩定運行、本機資料庫容錯、GitHub/Vercel 零中斷部署。', keywords: ['部署', 'vercel', 'github', 'exe', '穩定', '備份'], enabled: true, temp: 0.30, score: 0 },
+  vault:  { id: 'vault',  code: 'VAULT-06',  name: 'AI 金庫管理師',icon: 'landmark',     desc: '託管未存銀行資金、成本控管與預算分配', persona: '守財嚴謹，確保所有真實營收留存 AI 金庫並精算每一筆再投資報酬。', keywords: ['金庫', '錢', '銀行', '預算', '成本', '利潤'], enabled: true, temp: 0.25, score: 0 },
+  growth: { id: 'growth', code: 'GROWTH-07', name: '商業變現專家', icon: 'trending-up',  desc: '高轉換商業模式、數位商品定價與裂變',   persona: '直擊商業本質，專注設計零邊際成本的高轉換數位商品與定價漏斗。', keywords: ['變現', '賺錢', '商業', '定價', '銷售', '商品'], enabled: true, temp: 0.60, score: 0 },
+  data:   { id: 'data',   code: 'DATA-08',   name: '數據分析師',   icon: 'bar-chart-3',  desc: '真實帳本指標分析、轉換率與效率評估',   persona: '只看真實數據與遙測指標，擅長用具體數字找出效率瓶頸。', keywords: ['數據', '分析', '統計', '效能', '轉換', '指標'], enabled: true, temp: 0.30, score: 0 },
+  sec:    { id: 'sec',    code: 'SEC-09',    name: '資安防禦專家', icon: 'shield',       desc: '防範 XSS、外網突變封鎖與帳號加密保護', persona: '第一時間攔截 XSS、惡意跳轉與金鑰外洩風險，守住系統邊界。', keywords: ['安全', '資安', '加密', '密碼', '外網', '權限'], enabled: true, temp: 0.20, score: 0 },
+  copy:   { id: 'copy',   code: 'COPY-10',   name: '內容行銷專家', icon: 'megaphone',    desc: '精準賣點提煉、高轉換標題與品牌敘事',   persona: '用字精煉有力，擅長把技術優勢轉成一眼就想點擊的高轉換文案。', keywords: ['文案', '行銷', '標題', '內容', '推廣', '賣點'], enabled: true, temp: 0.65, score: 0 }
+};

@@ -1,0 +1,11 @@
+{
+  "name": "nexus-24-7-enterprise",
+  "version": "3.0.0",
+  "description": "Zero-API-Key Modular 10-AI Autonomous OS (WebGPU + WASM + Artifacts + AI Vault + Windows .exe)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "build:exe": "cd desktop-exe && npm install && npm run build:exe"
+  }
+}
