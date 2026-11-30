@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#000000" />
+  <title>NEXUS 24/7 ULTRA — 極致黑白 10 AI 全自主系統</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%; margin: 0; padding: 0; overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    :root {
+      --bg-main: #000000;
+      --bg-card: #0C0C0E;
+      --bg-pill: rgba(16, 16, 20, 0.90);
+      --border-hair: rgba(255, 255, 255, 0.12);
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --btn-primary-bg: #FFFFFF;
+      --btn-primary-fg: #000000;
+      --font-scale: 15px;
+    }
+    html.light-theme {
+      --bg-main: #F7F6F2;
+      --bg-card: #FFFFFF;
+      --bg-pill: rgba(255, 255, 255, 0.92);
+      --border-hair: rgba(0, 0, 0, 0.10);
+      --text-primary: #09090B;
+      --text-secondary: #71717A;
+      --btn-primary-bg: #000000;
+      --btn-primary-fg: #FFFFFF;
+    }
+    html.font-sm { --font-scale: 13.5px; }
+    html.font-lg { --font-scale: 16.5px; }
+
+    body { background-color: var(--bg-main); color: var(--text-primary); }
+    .app-card { background-color: var(--bg-card); border: 1px solid var(--border-hair); }
+    .btn-mono-primary { background-color: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+    .ios-glass {
+      background-color: var(--bg-pill);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-hair);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.36);
+    }
+    .ios-circle-btn {
+      background-color: var(--bg-pill);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-hair);
+    }
+    button { touch-action: manipulation; transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s ease; }
+    button:active:not(:disabled) { transform: scale(0.95); }
+
+    .ripple-host { position: relative; overflow: hidden; }
+    .ripple-wave {
+      position: absolute; border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, transparent 70%);
+      transform: scale(0); animation: rippleAnim 0.42s ease-out forwards; pointer-events: none;
+    }
+    @keyframes rippleAnim { to { transform: scale(2.8); opacity: 0; } }
+
+    @keyframes waveBar { 0%, 100% { height: 5px; opacity: 0.35; } 50% { height: 18px; opacity: 1; } }
+    .wave-bar { width: 3px; border-radius: 9999px; background-color: var(--text-primary); animation: waveBar 0.85s ease-in-out infinite; }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+
+    .ios-switch { width: 48px; height: 28px; border-radius: 9999px; position: relative; background: #3F3F46; transition: background 0.2s ease; flex-shrink: 0; }
+    .ios-switch.on { background: var(--btn-primary-bg); }
+    .ios-switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px;
+      border-radius: 9999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .ios-switch.on::after { transform: translateX(20px); background: var(--btn-primary-fg); }
+
+    .scroll-fade-mask {
+      mask-image: linear-gradient(to bottom, transparent 0%, black 3%, black 92%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 3%, black 92%, transparent 100%);
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-enter { animation: fadeUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .chat-prose { font-size: var(--font-scale); line-height: 1.7; }
+
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.65rem, env(safe-area-inset-bottom)); }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.28); border-radius: 9999px; }
+    .code-block { font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; tab-size: 2; }
+
+    @media print {
+      header, nav, #chatComposerWrap, #toastBox, button { display: none !important; }
+      html, body, main, section { height: auto !important; overflow: visible !important; background: #FFFFFF !important; color: #000000 !important; }
+    }
+  </style>
+  <style id="aiDynamicStyles"></style>
+</head>
+<body class="h-[100dvh] w-full flex flex-col overflow-hidden">
+
+  <!-- TOP FLOATING MONOCHROME HEADER + LIVE ACTIVITY PILL -->
+  <header class="shrink-0 z-20 px-4 safe-top pb-2 flex items-center justify-between gap-2">
+    <button id="openDrawerBtn" type="button" class="w-11 h-11 rounded-full ios-circle-btn flex items-center justify-center shrink-0" aria-label="選單">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+
+    <!-- Live Activity Pill (Always shows background AI status across tabs!) -->
+    <button id="liveActivityPill" type="button" class="px-3.5 py-2 rounded-full ios-circle-btn inline-flex items-center gap-2 text-xs font-medium max-w-[56%]">
+      <span id="statusDot" class="w-2 h-2 rounded-full bg-white/40 shrink-0"></span>
+      <span id="headerTitleText" class="truncate">NEXUS 24/7</span>
+    </button>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="toggleIncognitoBtn" type="button" class="w-11 h-11 rounded-full ios-circle-btn flex items-center justify-center" title="無痕對話模式" aria-label="無痕模式">
+        <i data-lucide="eye-off" class="w-4 h-4 opacity-70"></i>
+      </button>
+      <button id="openSquadSheetBtn" type="button" class="w-11 h-11 rounded-full ios-circle-btn flex items-center justify-center relative" aria-label="10位AI與模式">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span id="activeCountPill" class="absolute -bottom-0.5 -right-0.5 px-1.5 rounded-full btn-mono-primary text-[9px] font-mono font-bold">10</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FULL-SCREEN MAIN VIEWPORT -->
+  <main class="flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- TAB 1: FULL-SCREEN 10-AI STREAMING CONVERSATION -->
+    <section id="view-chat" class="tab-view h-full flex flex-col">
+      <!-- Status / Mode / Replay Filter Strip (Only shown when active or incognito or replay) -->
+      <div id="chatMetaStrip" class="hidden mx-4 mb-1.5 px-3 py-1.5 rounded-2xl app-card flex items-center justify-between gap-2 text-[11px] font-mono">
+        <div class="flex items-center gap-2 truncate">
+          <span id="metaModeBadge" class="px-2 py-0.5 rounded-full btn-mono-primary font-bold">接力</span>
+          <span id="metaDepthBadge" class="opacity-70">標準</span>
+          <span id="metaIncognitoBadge" class="hidden px-2 py-0.5 rounded-full border border-white/30">無痕不留紀錄</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="toggleReplayFilterBtn" type="button" class="opacity-75 hover:opacity-100 underline">只看精華</button>
+          <button id="makeSummaryCardBtn" type="button" class="opacity-75 hover:opacity-100 underline">濃縮決策</button>
+        </div>
+      </div>
+
+      <!-- AI Self-Mod Live Banner -->
+      <div id="aiSelfModBanner" class="hidden mx-4 mb-2 px-3.5 py-2.5 rounded-2xl app-card flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="aiHeroHeadline" class="text-xs font-semibold truncate"></div>
+          <div id="aiHeroSubtext" class="text-[11px] opacity-65 truncate"></div>
+        </div>
+        <button id="rollbackSiteBtn" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded-full btn-mono-primary font-bold shrink-0">還原 v0</button>
+      </div>
+
+      <!-- Full-Height Scrollable Conversation Canvas -->
+      <div id="chatScrollArea" class="flex-1 overflow-y-auto px-4 sm:px-6 max-w-3xl w-full mx-auto pb-52 scroll-fade-mask">
+        <div id="chatWelcome" class="h-full min-h-[55vh] flex flex-col items-center justify-center text-center px-4">
+          <div class="w-14 h-14 rounded-2xl app-card flex items-center justify-center mb-4 shadow-xl">
+            <i data-lucide="sparkles" class="w-7 h-7"></i>
+          </div>
+          <h1 id="greetingText" class="text-2xl sm:text-3xl font-semibold tracking-tight">早安，詠雄</h1>
+          <p id="welcomeSubtext" class="text-xs sm:text-sm opacity-60 mt-2 max-w-xs leading-relaxed">
+            10 位專長 AI、逐字串流、平行辯論、多 API 備援、長期記憶與 RAG 知識庫已就緒。
+          </p>
+          <div class="mt-5 flex flex-wrap justify-center gap-2">
+            <button type="button" data-quick="請三方平行辯論：如何用這個網站合法自動化變現，並給出可直接執行的第一步" class="quick-prompt-btn px-4 py-2.5 rounded-full app-card text-xs font-medium">平行辯論變現策略</button>
+            <button type="button" data-quick="請 10 位 AI 檢視目前架構並產出一個可直接預覽的純黑純白對外產品頁 HTML" class="quick-prompt-btn px-4 py-2.5 rounded-full app-card text-xs font-medium">生成對外產品展示頁</button>
+            <button id="openVoiceRoomWelcomeBtn" type="button" class="px-4 py-2.5 rounded-full btn-mono-primary text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="audio-waveform" class="w-3.5 h-3.5"></i><span>進入語音會議室</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="hidden py-3 space-y-6"></div>
+
+        <!-- Live Streaming Waveform Row -->
+        <div id="liveThinkingRow" class="hidden py-3 flex items-center gap-3 text-xs font-mono opacity-85">
+          <div class="flex items-center gap-1 h-4">
+            <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+          </div>
+          <span id="typingText" class="truncate">連線中...</span>
+          <span id="speedBadge" class="ml-auto text-[10px] opacity-60 shrink-0"></span>
+        </div>
+      </div>
+
+      <!-- Floating Bottom Composer Bar -->
+      <div id="chatComposerWrap" class="fixed inset-x-0 z-20 px-3 sm:px-5 pointer-events-none" style="bottom: calc(86px + env(safe-area-inset-bottom));">
+        <div class="max-w-3xl mx-auto pointer-events-auto relative">
+          <!-- Attached File/Image Chip -->
+          <div id="attachmentPreviewBar" class="hidden mb-2 px-3 py-1.5 rounded-2xl ios-glass inline-flex items-center gap-2 text-xs">
+            <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
+            <span id="attachmentName" class="max-w-[200px] truncate font-mono"></span>
+            <button id="clearAttachBtn" type="button" class="opacity-60 hover:opacity-100">×</button>
+          </div>
+
+          <!-- One-Handed Quick "+" Popover -->
+          <div id="plusMenu" class="hidden absolute bottom-16 left-0 w-64 ios-glass rounded-3xl p-2 space-y-1 shadow-2xl msg-enter">
+            <label for="multimodalFileInput" class="cursor-pointer w-full px-3.5 py-2.5 rounded-2xl hover:bg-white/10 text-left text-xs font-medium flex items-center gap-2.5">
+              <i data-lucide="image-plus" class="w-4 h-4"></i><span>上傳截圖／照片／程式碼分析</span>
+            </label>
+            <input id="multimodalFileInput" type="file" accept="image/*,.txt,.md,.json,.csv,.js,.ts,.html,.py" class="hidden" />
+            <button id="pmVoiceRoomBtn" type="button" class="w-full px-3.5 py-2.5 rounded-2xl hover:bg-white/10 text-left text-xs font-medium flex items-center gap-2.5">
+              <i data-lucide="audio-waveform" class="w-4 h-4"></i><span>純語音會議室 (免看螢幕)</span>
+            </button>
+            <button id="pmPromptsBtn" type="button" class="w-full px-3.5 py-2.5 rounded-2xl hover:bg-white/10 text-left text-xs font-medium flex items-center gap-2.5">
+              <i data-lucide="book-open" class="w-4 h-4"></i><span>常用指令範本市集</span>
+            </button>
+            <button id="pmSquadBtn" type="button" class="w-full px-3.5 py-2.5 rounded-2xl hover:bg-white/10 text-left text-xs font-medium flex items-center gap-2.5">
+              <i data-lucide="users" class="w-4 h-4"></i><span>10 AI 人設、辯論模式與計分板</span>
+            </button>
+            <button id="pmRagBtn" type="button" class="w-full px-3.5 py-2.5 rounded-2xl hover:bg-white/10 text-left text-xs font-medium flex items-center gap-2.5">
+              <i data-lucide="database" class="w-4 h-4"></i><span>本機知識庫 (RAG) 與長期記憶</span>
+            </button>
+            <button id="pmPrintBtn" type="button" class="w-full px-3.5 py-2.5 rounded-2xl hover:bg-white/10 text-left text-xs font-medium flex items-center gap-2.5">
+              <i data-lucide="printer" class="w-4 h-4"></i><span>輸出極簡黑白 PDF 戰報</span>
+            </button>
+          </div>
+
+          <!-- Stop Loop Floating Pill -->
+          <div id="runningControlBar" class="hidden mb-2 flex items-center justify-center">
+            <button id="stopLoopBtn" type="button" class="px-4 py-2 rounded-full btn-mono-primary text-xs font-bold shadow-xl inline-flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-sm bg-current"></span>
+              <span>中斷 10 AI 對話</span>
+            </button>
+          </div>
+
+          <!-- Floating Pill Composer -->
+          <form id="chatComposerForm" class="ios-glass rounded-[28px] p-1.5 pl-2 flex items-center gap-1">
+            <button id="composerPlusBtn" type="button" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center shrink-0" aria-label="快捷功能">
+              <i data-lucide="plus" class="w-5 h-5"></i>
+            </button>
+            <input id="chatInput" type="text" placeholder="輸入目標、插話或點 + 傳截圖..." class="flex-1 min-w-0 bg-transparent text-[15px] focus:outline-none py-2 px-1" />
+            <button id="voiceMicBtn" type="button" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center shrink-0" aria-label="語音輸入">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <button id="startLoopMiniBtn" type="button" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0" title="啟動／中斷">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            </button>
+            <button type="submit" class="w-10 h-10 rounded-full btn-mono-primary flex items-center justify-center shrink-0 shadow-md" aria-label="送出">
+              <i data-lucide="arrow-up" class="w-5 h-5 stroke-[2.5]"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AI INTERNAL VAULT, BREAK-EVEN CALC & PRODUCT CATALOG (金庫) -->
+    <section id="view-vault" class="tab-view hidden h-full overflow-y-auto px-4 sm:px-6 pb-28">
+      <div class="max-w-3xl mx-auto space-y-4 py-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">AI 金庫與商業營運</h2>
+            <p class="text-xs opacity-60">100% 零假資料 · 資金託管於金庫不自動存銀行</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="printVaultBtn" type="button" class="px-3 py-1.5 rounded-full border border-white/15 text-xs font-mono">PDF戰報</button>
+            <button id="toggleBankLockBtn" type="button" class="px-3 py-1.5 rounded-full btn-mono-primary text-xs font-mono font-bold">銀行鎖：開</button>
+          </div>
+        </div>
+
+        <!-- 4 Real KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="app-card rounded-2xl p-3.5">
+            <div class="text-[10px] font-mono opacity-55">AI 金庫餘額</div>
+            <div id="kpiVaultBalance" class="text-xl font-mono font-bold mt-1">$0.00</div>
+          </div>
+          <div class="app-card rounded-2xl p-3.5">
+            <div class="text-[10px] font-mono opacity-55">真實累計營收</div>
+            <div id="kpiTotalRevenue" class="text-xl font-mono font-bold mt-1">$0.00</div>
+          </div>
+          <div class="app-card rounded-2xl p-3.5">
+            <div class="text-[10px] font-mono opacity-55">真實算力成本</div>
+            <div id="kpiRealApiCost" class="text-xl font-mono font-bold mt-1">$0.000</div>
+          </div>
+          <div class="app-card rounded-2xl p-3.5">
+            <div class="text-[10px] font-mono opacity-55">真實 Tokens</div>
+            <div id="kpiTotalTokens" class="text-xl font-mono font-bold mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Vault Sub-Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 app-card p-1.5 rounded-2xl">
+          <button type="button" data-vtab="ledger" class="vtab-btn py-2 rounded-xl btn-mono-primary text-xs font-bold">真實帳本</button>
+          <button type="button" data-vtab="calc" class="vtab-btn py-2 rounded-xl opacity-70 text-xs font-semibold">回本試算器</button>
+          <button type="button" data-vtab="catalog" class="vtab-btn py-2 rounded-xl opacity-70 text-xs font-semibold">商品與研究卡</button>
+        </div>
+
+        <!-- Sub-Tab 1: Real Ledger & Chart -->
+        <div id="vaultPanelLedger" class="space-y-4">
+          <div class="app-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold">真實餘額走勢</span>
+              <div class="flex items-center gap-1.5">
+                <label for="importLedgerFile" class="cursor-pointer text-[11px] font-mono px-2.5 py-1 rounded-full border border-white/15">匯入</label>
+                <input id="importLedgerFile" type="file" accept=".json" class="hidden" />
+                <button id="exportLedgerBtn" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-white/15">匯出</button>
+              </div>
+            </div>
+            <div id="chartEmptyNotice" class="py-8 text-center text-xs opacity-50 font-mono">尚無真實帳目（$0.00）</div>
+            <div id="chartWrap" class="hidden relative h-52 w-full"><canvas id="revenueChart"></canvas></div>
+          </div>
+
+          <form id="vaultTxForm" class="app-card rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-semibold">登錄真實帳目至 AI 金庫</div>
+            <select id="txType" class="w-full h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs">
+              <option value="inflow">真實營收進帳 → 存入 AI 金庫（不存銀行）</option>
+              <option value="reinvest">AI 再投資 / 算力支出（金庫扣款）</option>
+              <option value="withdraw">提領至外部銀行（需雙重簽核解鎖）</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="txAmount" type="number" step="0.01" min="0.01" placeholder="金額 USD" required class="h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-sm font-mono" />
+              <input id="txSource" type="text" placeholder="訂單編號 / 來源" required class="h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-sm" />
+            </div>
+            <button type="submit" class="w-full h-11 rounded-xl btn-mono-primary font-bold text-sm">寫入真實帳本</button>
+          </form>
+
+          <div class="app-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold">交易明細</span>
+              <button id="clearLedgerBtn" type="button" class="text-[11px] font-mono opacity-60">清空</button>
+            </div>
+            <div id="vaultLedgerList" class="divide-y divide-white/10 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 2: Real Formula Break-Even Calculator -->
+        <div id="vaultPanelCalc" class="hidden app-card rounded-2xl p-4 space-y-3">
+          <div class="text-xs font-semibold">真實現金流與回本試算器（輸入你的真實參數）</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="text-[10px] font-mono opacity-60">客單價 ($)</label><input id="calcPrice" type="number" value="29" min="1" class="w-full h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-sm font-mono mt-1" /></div>
+            <div><label class="text-[10px] font-mono opacity-60">月固定成本 ($)</label><input id="calcFixed" type="number" value="50" min="0" class="w-full h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-sm font-mono mt-1" /></div>
+            <div><label class="text-[10px] font-mono opacity-60">金流手續費 (%)</label><input id="calcFee" type="number" value="3.5" min="0" max="50" step="0.1" class="w-full h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-sm font-mono mt-1" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-center">
+            <div class="rounded-xl p-3 bg-black/40 border border-white/10"><div class="text-[10px] opacity-60">每單實收</div><div id="calcNetUnit" class="text-base font-mono font-bold mt-1">$27.99</div></div>
+            <div class="rounded-xl p-3 bg-black/40 border border-white/10"><div class="text-[10px] opacity-60">每月回本單數</div><div id="calcBreakEven" class="text-base font-mono font-bold mt-1">2 單</div></div>
+            <div class="rounded-xl p-3 bg-black/40 border border-white/10"><div class="text-[10px] opacity-60">賣 100 單淨利</div><div id="calcNet100" class="text-base font-mono font-bold mt-1">$2,749</div></div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 3: Real Product Catalog & Market Research Cards -->
+        <div id="vaultPanelCatalog" class="hidden space-y-3">
+          <form id="productForm" class="app-card rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-semibold">新增真實數位商品／服務（AI 討論時可直接引用）</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="prodName" type="text" placeholder="商品名稱" required class="h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs" />
+              <input id="prodPrice" type="number" step="0.01" placeholder="售價 USD" required class="h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+            </div>
+            <input id="prodLink" type="url" placeholder="真實付款或商品連結 (選填)" class="w-full h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+            <button type="submit" class="w-full h-11 rounded-xl btn-mono-primary font-bold text-xs">加入商品目錄</button>
+          </form>
+          <div id="productList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CODE, GITHUB DIRECT PUSH, DIFF, JS SANDBOX & API TESTER (Code) -->
+    <section id="view-code" class="tab-view hidden h-full overflow-y-auto px-4 sm:px-6 pb-28">
+      <div class="max-w-3xl mx-auto space-y-4 py-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">Code 開發與一鍵直推</h2>
+            <p class="text-xs opacity-60">即時預覽、GitHub 直推免解壓縮、JS 沙盒與 API 測試</p>
+          </div>
+          <button id="exportMultiZipBtn" type="button" class="px-3.5 py-2 rounded-full btn-mono-primary text-xs font-bold shrink-0">打包多檔 ZIP</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5 app-card p-1.5 rounded-2xl">
+          <button type="button" data-codetab="ai" class="codetab-btn py-2 rounded-xl btn-mono-primary text-[11px] font-bold">程式碼 (<span id="codeCountNum">0</span>)</button>
+          <button type="button" data-codetab="gh" class="codetab-btn py-2 rounded-xl opacity-70 text-[11px] font-semibold">GitHub直推</button>
+          <button type="button" data-codetab="sandbox" class="codetab-btn py-2 rounded-xl opacity-70 text-[11px] font-semibold">JS/API測試</button>
+          <button type="button" data-codetab="mods" class="codetab-btn py-2 rounded-xl opacity-70 text-[11px] font-semibold">快照 (<span id="modCountNum">0</span>)</button>
+        </div>
+
+        <!-- Code Panel 1: AI Files + Live Preview + Fullscreen + Auto-Fix -->
+        <div id="codePanelAi" class="app-card rounded-2xl overflow-hidden">
+          <div id="fileTabs" class="px-3 py-2 border-b border-white/10 flex gap-1.5 overflow-x-auto"></div>
+          <div class="px-3.5 py-2 border-b border-white/10 flex items-center justify-between gap-2">
+            <span id="activeFileName" class="text-xs font-mono truncate">尚無 AI 產出檔案</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="toggleCodePreviewBtn" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded-full btn-mono-primary font-bold">即時預覽</button>
+              <button id="fullscreenCodeBtn" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-white/15">全螢幕</button>
+              <button id="copyCodeBtn" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-white/15">複製</button>
+            </div>
+          </div>
+          <pre id="codeDisplay" class="p-4 code-block overflow-auto max-h-[52vh]">// 啟動 10 AI 對話或到「成品」生成程式碼，即可在此即時預覽與直推 GitHub...</pre>
+          <iframe id="codePreviewFrame" sandbox="allow-scripts" class="hidden w-full h-[52vh] bg-white border-0" title="即時預覽"></iframe>
+        </div>
+
+        <!-- Code Panel 2: GitHub Direct Push (No More Manual Unzip!) + Diff View -->
+        <div id="codePanelGh" class="hidden app-card rounded-2xl p-4 space-y-3">
+          <div>
+            <div class="text-sm font-bold">GitHub 一鍵直推上線（免下載、免解壓縮！）</div>
+            <p class="text-xs opacity-60 mt-0.5">填入你自己的 GitHub Token（需 repo 權限），核准後直接 Push 到你的儲存庫，Vercel 幾秒內自動部署。</p>
+          </div>
+          <input id="ghRepoInput" type="text" value="XenorX0/nexus-24-7-os" placeholder="owner/repo (例如 XenorX0/nexus-24-7-os)" class="w-full h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ghPathInput" type="text" value="ai-output.html" placeholder="目標檔案路徑 (如 app.html)" class="h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+            <input id="ghTokenInput" type="password" placeholder="GitHub Token (ghp_...)" class="h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+          </div>
+          <div class="rounded-xl p-3 bg-black/50 border border-white/10 text-[11px] font-mono">
+            <div class="opacity-60 mb-1">逐行差異預覽 (Diff Preview)</div>
+            <div id="ghDiffPreview" class="max-h-28 overflow-auto whitespace-pre-wrap opacity-85">+ 準備推送目前選取的 AI 產出檔案內容...</div>
+          </div>
+          <button id="ghPushBtn" type="button" class="w-full h-12 rounded-xl btn-mono-primary font-bold text-sm">雙重簽核並直接 Push 至 GitHub</button>
+        </div>
+
+        <!-- Code Panel 3: Browser JS Sandbox + Mini API Tester -->
+        <div id="codePanelSandbox" class="hidden space-y-3">
+          <div class="app-card rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold">瀏覽器安全 JS 驗算沙盒（自動捕捉錯誤並可一鍵叫 AI 修復）</div>
+            <textarea id="jsSandboxInput" rows="3" class="w-full p-3 rounded-xl bg-black/50 border border-white/12 code-block">const revenue = 0; console.log("Real Vault Check:", revenue);</textarea>
+            <div class="flex gap-2">
+              <button id="runJsBtn" type="button" class="flex-1 h-10 rounded-xl btn-mono-primary font-bold text-xs">執行程式碼</button>
+              <button id="autoFixJsBtn" type="button" class="hidden px-4 h-10 rounded-xl border border-white/30 text-xs font-bold">丟給 AI 自動修復</button>
+            </div>
+            <pre id="jsSandboxOutput" class="p-3 rounded-xl bg-black/60 code-block text-[11px] min-h-[48px]">// 執行輸出將顯示於此</pre>
+          </div>
+
+          <div class="app-card rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold">迷你 API / Webhook 測試器</div>
+            <div class="flex gap-2">
+              <select id="apiTestMethod" class="h-10 px-2.5 rounded-xl bg-black/40 border border-white/12 text-xs font-mono"><option>GET</option><option>POST</option></select>
+              <input id="apiTestUrl" type="url" placeholder="https://api.github.com/repos/XenorX0/nexus-24-7-os" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+              <button id="runApiTestBtn" type="button" class="px-4 h-10 rounded-xl btn-mono-primary font-bold text-xs shrink-0">發送</button>
+            </div>
+            <pre id="apiTestOutput" class="p-3 rounded-xl bg-black/60 code-block text-[11px] max-h-40 overflow-auto">// 真實 HTTP 回傳與延遲 (ms) 將顯示於此</pre>
+          </div>
+        </div>
+
+        <!-- Code Panel 4: Version Snapshots & Backend Kit -->
+        <div id="codePanelMods" class="hidden space-y-3">
+          <div id="selfModLogList" class="space-y-2"></div>
+          <button id="downloadBackendKitBtn" type="button" class="w-full h-11 rounded-xl border border-white/15 text-xs font-mono">下載 24/7 Docker + Supabase + Webhook 後端套件 (.md)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STUDIO — REAL FILES (+ MULTI-LANG), PHOTOS & STORYBOARD 1-HOUR VIDEO (成品) -->
+    <section id="view-studio" class="tab-view hidden h-full overflow-y-auto px-4 sm:px-6 pb-28">
+      <div class="max-w-3xl mx-auto space-y-4 py-2">
+        <div>
+          <h2 class="text-lg font-bold">成品創作工坊</h2>
+          <p class="text-xs opacity-60">檔案（含多語翻譯）、照片、分鏡時間軸影片（最高 60 分鐘）</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 app-card p-1.5 rounded-2xl">
+          <button type="button" data-studiotab="file" class="studiotab-btn py-2.5 rounded-xl btn-mono-primary text-xs font-bold">製作檔案</button>
+          <button type="button" data-studiotab="photo" class="studiotab-btn py-2.5 rounded-xl opacity-70 text-xs font-semibold">製作照片</button>
+          <button type="button" data-studiotab="video" class="studiotab-btn py-2.5 rounded-xl opacity-70 text-xs font-semibold">影片 (1小時)</button>
+        </div>
+
+        <!-- File + Multi-Language Translation -->
+        <div id="studioViewFile" class="app-card rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-3 gap-2">
+            <input id="studioFileName" type="text" value="landing.html" placeholder="檔名" class="col-span-2 h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+            <select id="studioLangSelect" class="h-11 px-2 rounded-xl bg-black/40 border border-white/12 text-xs">
+              <option value="繁體中文">繁體中文</option>
+              <option value="English">English</option>
+              <option value="日本語">日本語</option>
+            </select>
+          </div>
+          <textarea id="studioFilePrompt" rows="3" placeholder="描述你想生成的檔案、對外產品頁或規格書..." class="w-full p-3 rounded-xl bg-black/40 border border-white/12 text-sm"></textarea>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="genFileBtn" type="button" class="h-11 rounded-xl btn-mono-primary font-bold text-xs">AI 生成</button>
+            <button id="previewStudioHtmlBtn" type="button" class="h-11 rounded-xl border border-white/20 font-semibold text-xs">即時預覽</button>
+            <button id="downloadStudioFileBtn" type="button" class="h-11 rounded-xl border border-white/20 font-semibold text-xs">下載檔案</button>
+          </div>
+          <div id="studioFileStatus" class="text-xs font-mono opacity-60">等待指令...</div>
+          <pre id="studioFilePreview" class="p-3 rounded-xl bg-black/60 code-block max-h-52 overflow-auto">// 產出內容會顯示於此</pre>
+          <iframe id="studioHtmlFrame" sandbox="allow-scripts" class="hidden w-full h-72 rounded-xl bg-white border border-white/15" title="成品預覽"></iframe>
+        </div>
+
+        <!-- Photo -->
+        <div id="studioViewPhoto" class="hidden app-card rounded-2xl p-4 space-y-3">
+          <select id="photoModeSelect" class="w-full h-11 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono">
+            <option value="local">$0 本機高解析黑白海報渲染 (1080×1080 PNG)</option>
+            <option value="imagen">Gemini Imagen API 生成寫實照片</option>
+          </select>
+          <input id="photoPromptInput" type="text" placeholder="輸入圖片標題或畫面描述..." class="w-full h-11 px-3.5 rounded-xl bg-black/40 border border-white/12 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <button id="genPhotoBtn" type="button" class="h-11 rounded-xl btn-mono-primary font-bold text-sm">生成照片</button>
+            <button id="downloadPhotoBtn" type="button" class="h-11 rounded-xl border border-white/20 font-semibold text-sm">下載 PNG</button>
+          </div>
+          <div class="flex flex-col items-center gap-2 pt-2">
+            <canvas id="photoCanvas" width="1080" height="1080" class="w-full max-w-xs rounded-2xl border border-white/12 bg-black"></canvas>
+            <img id="photoApiImg" alt="AI 照片" class="hidden w-full max-w-xs rounded-2xl border border-white/12" />
+            <span id="photoStatus" class="text-xs font-mono opacity-60">尚未生成</span>
+          </div>
+        </div>
+
+        <!-- Video + Visual Storyboard Timeline (10s to 60 min / 1 Hour) -->
+        <div id="studioViewVideo" class="hidden app-card rounded-2xl p-4 space-y-3">
+          <input id="videoTitleInput" type="text" value="NEXUS 24/7 戰情簡報" class="w-full h-11 px-3.5 rounded-xl bg-black/40 border border-white/12 text-sm" />
+          <textarea id="videoScriptInput" rows="3" class="w-full p-3 rounded-xl bg-black/40 border border-white/12 text-xs leading-relaxed">第一幕：10 位不同專長的 AI 全天候啟動討論
+第二幕：即時逐字串流思考與自我改版實作
+第三幕：零假資料原則，真實帳目託管於 AI 金庫</textarea>
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1">
+              <span class="opacity-70">影片總長（最高 60 分鐘 / 1 小時）</span>
+              <span id="videoDurationLabel" class="font-bold">15 秒</span>
+            </div>
+            <input id="videoDurationSlider" type="range" min="10" max="3600" step="5" value="15" class="w-full accent-white" />
+            <div class="flex justify-between text-[11px] font-mono opacity-65 mt-1">
+              <button type="button" data-vsec="15" class="vpreset-btn">15秒</button>
+              <button type="button" data-vsec="60" class="vpreset-btn">1分</button>
+              <button type="button" data-vsec="600" class="vpreset-btn">10分</button>
+              <button type="button" data-vsec="1800" class="vpreset-btn">30分</button>
+              <button type="button" data-vsec="3600" class="vpreset-btn font-bold underline">60分(1小時)</button>
+            </div>
+          </div>
+          <canvas id="videoCanvas" width="960" height="540" class="w-full rounded-xl border border-white/12 bg-black aspect-video"></canvas>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="startVideoRenderBtn" type="button" class="h-11 rounded-xl btn-mono-primary font-bold text-sm">開始錄製</button>
+            <button id="stopVideoRenderBtn" type="button" disabled class="h-11 rounded-xl border border-white/20 font-semibold text-sm disabled:opacity-40">停止並匯出</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs font-mono">
+            <span id="videoRenderStatus" class="opacity-65 truncate">待機中</span>
+            <a id="videoDownloadLink" class="hidden px-3 py-1.5 rounded-full btn-mono-primary font-bold shrink-0" download="nexus-video.webm">下載 (.webm)</a>
+          </div>
+          <button id="exportFfmpegBtn" type="button" class="w-full h-10 rounded-xl border border-white/15 text-xs font-mono opacity-80">匯出 1 小時長片伺服器 FFmpeg 腳本 (.sh)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING LIQUID-GLASS BOTTOM PILL DOCK -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 px-4 safe-bottom pointer-events-none" aria-label="主導覽列">
+    <div class="max-w-md mx-auto ios-glass rounded-full p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
+      <button type="button" data-tab="chat" class="dock-btn py-2 rounded-full btn-mono-primary flex flex-col items-center justify-center">
+        <i data-lucide="message-circle" class="w-5 h-5"></i><span class="text-[10px] font-bold mt-0.5">對話</span>
+      </button>
+      <button type="button" data-tab="vault" class="dock-btn py-2 rounded-full opacity-65 flex flex-col items-center justify-center">
+        <i data-lucide="landmark" class="w-5 h-5"></i><span class="text-[10px] font-medium mt-0.5">金庫</span>
+      </button>
+      <button type="button" data-tab="code" class="dock-btn py-2 rounded-full opacity-65 flex flex-col items-center justify-center">
+        <i data-lucide="code-2" class="w-5 h-5"></i><span class="text-[10px] font-medium mt-0.5">Code</span>
+      </button>
+      <button type="button" data-tab="studio" class="dock-btn py-2 rounded-full opacity-65 flex flex-col items-center justify-center">
+        <i data-lucide="layers" class="w-5 h-5"></i><span class="text-[10px] font-medium mt-0.5">成品</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HANDS-FREE VOICE CONFERENCE ROOM OVERLAY -->
+  <div id="voiceRoomOverlay" class="hidden fixed inset-0 z-[55] flex flex-col items-center justify-between p-6 safe-top safe-bottom" style="background-color: var(--bg-main);">
+    <div class="w-full max-w-md flex items-center justify-between">
+      <span class="text-xs font-mono opacity-60">HANDS-FREE VOICE ROOM</span>
+      <button id="closeVoiceRoomBtn" type="button" class="w-10 h-10 rounded-full ios-circle-btn flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="text-center space-y-6">
+      <div class="flex items-center justify-center gap-2 h-16">
+        <span class="wave-bar" style="width:5px;"></span><span class="wave-bar" style="width:5px;"></span><span class="wave-bar" style="width:5px;"></span><span class="wave-bar" style="width:5px;"></span><span class="wave-bar" style="width:5px;"></span>
+      </div>
+      <div>
+        <div id="vrSpeakerName" class="text-xl font-bold">10 位 AI 語音會議室</div>
+        <p id="vrTranscript" class="text-xs opacity-65 mt-2 max-w-xs mx-auto line-clamp-3">點擊下方麥克風開口說話，或直接啟動讓 10 位 AI 自動討論並朗讀。</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4 pb-4">
+      <button id="vrToggleLoopBtn" type="button" class="px-5 h-14 rounded-full border border-white/25 text-xs font-bold">啟動／中斷</button>
+      <button id="vrSpeakBtn" type="button" class="w-16 h-16 rounded-full btn-mono-primary flex items-center justify-center shadow-2xl"><i data-lucide="mic" class="w-7 h-7"></i></button>
+    </div>
+  </div>
+
+  <!-- LEFT SLIDE-OUT DRAWER (Multi-Workspace + Search + History + RAG/Memory/Tasks) -->
+  <div id="leftDrawerOverlay" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex">
+    <aside class="w-[84%] max-w-xs h-full app-card border-r border-white/10 flex flex-col safe-top safe-bottom">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
+        <select id="workspaceSelect" class="flex-1 h-9 px-2.5 rounded-xl bg-black/40 border border-white/15 text-xs font-bold"></select>
+        <button id="addWorkspaceBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center shrink-0" title="新增獨立專案工作區"><i data-lucide="folder-plus" class="w-4 h-4"></i></button>
+        <button id="closeDrawerBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="px-4 pb-2.5 space-y-2">
+        <div class="flex items-center gap-2 px-3 h-9 rounded-full bg-black/40 border border-white/12">
+          <i data-lucide="search" class="w-3.5 h-3.5 opacity-50 shrink-0"></i>
+          <input id="drawerSearchInput" type="text" placeholder="搜尋對話紀錄..." class="flex-1 min-w-0 bg-transparent text-xs focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="openMemoryFromDrawerBtn" type="button" class="py-2 rounded-xl border border-white/12 text-[10px] font-medium">記憶 (<span id="drawerMemCount">0</span>)</button>
+          <button id="openTasksFromDrawerBtn" type="button" class="py-2 rounded-xl border border-white/12 text-[10px] font-medium">待辦 (<span id="drawerTaskCount">0</span>)</button>
+          <button id="openRagFromDrawerBtn" type="button" class="py-2 rounded-xl border border-white/12 text-[10px] font-medium">知識庫 (<span id="drawerRagCount">0</span>)</button>
+        </div>
+      </div>
+      <div class="px-5 pb-1.5 text-[11px] font-mono opacity-50">歷史對話</div>
+      <div id="drawerHistoryList" class="flex-1 overflow-y-auto px-3 space-y-1"></div>
+      <div class="p-3.5 border-t border-white/10 flex items-center justify-between gap-2">
+        <button id="openSettingsFromDrawerBtn" type="button" class="flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-white/10 min-w-0">
+          <span id="drawerAvatarChar" class="w-8 h-8 rounded-full btn-mono-primary flex items-center justify-center text-xs font-bold shrink-0">詠</span>
+          <div class="text-left min-w-0"><div id="drawerUserName" class="text-xs font-semibold truncate">詠雄</div><div class="text-[10px] opacity-55">設定與健檢</div></div>
+        </button>
+        <button id="newChatBtn" type="button" class="px-3.5 py-2 rounded-full btn-mono-primary text-xs font-bold inline-flex items-center gap-1 shrink-0"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>新對話</span></button>
+      </div>
+    </aside>
+    <div id="drawerBackdrop" class="flex-1"></div>
+  </div>
+
+  <!-- 10-AI SQUAD, MODES (DEBATE / RED TEAM), LEADERBOARD & MELTDOWN LIMIT SHEET -->
+  <div id="squadSheet" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-lg max-h-[86dvh] app-card rounded-t-3xl sm:rounded-3xl p-5 flex flex-col gap-4 overflow-y-auto safe-bottom">
+      <div class="flex items-center justify-between">
+        <div><h3 class="text-base font-bold">10 AI 戰情、模式與採納記分板</h3><p class="text-xs opacity-60">自由切換討論模式、輸出深度、掛機熔斷上限與角色</p></div>
+        <button id="closeSquadSheetBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Modes & Depth & Meltdown Controls -->
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="text-[10px] font-mono opacity-60">討論模式</label>
+          <select id="chatModeSelect" class="w-full h-10 px-2 rounded-xl bg-black/40 border border-white/12 text-xs mt-1">
+            <option value="relay">接力討論</option>
+            <option value="debate">平行辯論＋投票</option>
+            <option value="redteam">反方挑刺 RedTeam</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-mono opacity-60">回覆深度</label>
+          <select id="depthSelect" class="w-full h-10 px-2 rounded-xl bg-black/40 border border-white/12 text-xs mt-1">
+            <option value="fast">極速精簡</option>
+            <option value="standard" selected>標準討論</option>
+            <option value="deep">深度架構</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-mono opacity-60">掛機輪數熔斷</label>
+          <select id="maxRoundsSelect" class="w-full h-10 px-2 rounded-xl bg-black/40 border border-white/12 text-xs font-mono mt-1">
+            <option value="0">無限 24/7</option>
+            <option value="10">10 輪自動停</option>
+            <option value="20">20 輪自動停</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Rules -->
+      <div class="space-y-2">
+        <div class="flex gap-2">
+          <input id="ruleInput" type="text" placeholder="新增強制規則..." class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs" />
+          <button id="addRuleBtn" type="button" class="h-10 px-4 rounded-xl btn-mono-primary font-bold text-xs shrink-0">加入</button>
+        </div>
+        <div id="rulesContainer" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- 10 AI Cards with Real Adoption Scores & Persona Edit -->
+      <div id="squadSheetList" class="grid grid-cols-2 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- PROMPT LIBRARY SHEET -->
+  <div id="promptsSheet" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-lg max-h-[80dvh] app-card rounded-t-3xl sm:rounded-3xl p-5 space-y-3 overflow-y-auto safe-bottom">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">常用指令範本市集</h3>
+        <button id="closePromptsSheetBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="promptLibList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- MEMORY / TASKS / RAG KNOWLEDGE SHEET -->
+  <div id="dataSheet" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-lg max-h-[85dvh] app-card rounded-t-3xl sm:rounded-3xl p-5 flex flex-col gap-3 overflow-y-auto safe-bottom">
+      <div class="flex items-center justify-between">
+        <h3 id="dataSheetTitle" class="text-base font-bold">長期記憶庫</h3>
+        <button id="closeDataSheetBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ragUploadWrap" class="hidden">
+        <label for="ragFileInput" class="cursor-pointer w-full h-11 rounded-xl border border-dashed border-white/25 flex items-center justify-center gap-2 text-xs font-mono">
+          <i data-lucide="file-up" class="w-4 h-4"></i><span>匯入 .md / .txt / .csv / .json 至本機知識庫</span>
+        </label>
+        <input id="ragFileInput" type="file" accept=".md,.txt,.csv,.json" class="hidden" />
+      </div>
+      <div class="flex gap-2">
+        <input id="dataSheetInput" type="text" placeholder="手動新增項目..." class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs" />
+        <button id="dataSheetAddBtn" type="button" class="h-10 px-4 rounded-xl btn-mono-primary font-bold text-xs shrink-0">加入</button>
+      </div>
+      <div id="dataSheetList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- DOUBLE CONFIRMATION MODAL (For High-Risk Actions: GitHub Push / Bank Unlock) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="w-full max-w-sm app-card rounded-3xl p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold">高風險動作雙重簽核</h3>
+      <p id="confirmDesc" class="text-xs opacity-70 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="confirmCancelBtn" type="button" class="h-11 rounded-xl border border-white/20 text-xs font-semibold">取消</button>
+        <button id="confirmOkBtn" type="button" class="h-11 rounded-xl btn-mono-primary text-xs font-bold">確認執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE (Cmd/Ctrl + K) -->
+  <div id="cmdPalette" class="hidden fixed inset-0 z-[65] bg-black/75 backdrop-blur-sm flex items-start justify-center pt-20 p-4">
+    <div class="w-full max-w-md app-card rounded-2xl overflow-hidden shadow-2xl">
+      <input id="cmdInput" type="text" placeholder="輸入指令（如：金庫、無痕、語音、設定、健檢）..." class="w-full h-12 px-4 bg-transparent border-b border-white/10 text-sm focus:outline-none" />
+      <div id="cmdList" class="max-h-64 overflow-y-auto p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN iOS SETTINGS SHEET -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex flex-col" style="background-color: var(--bg-main);">
+    <div class="px-4 safe-top pb-3 flex items-center justify-between border-b border-white/10">
+      <button id="closeSettingsBtn" type="button" class="w-10 h-10 rounded-full ios-circle-btn flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h2 class="text-base font-bold">設定與系統健檢</h2>
+      <button id="runDiagBtn" type="button" class="px-3 py-1.5 rounded-full btn-mono-primary text-[11px] font-bold">一鍵健檢</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-4 py-4 max-w-xl w-full mx-auto space-y-5 pb-16">
+      <div id="diagResultBox" class="hidden app-card rounded-2xl p-3.5 text-xs font-mono space-y-1"></div>
+
+      <!-- Account Card -->
+      <div class="app-card rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="settingsAvatarChar" class="w-11 h-11 rounded-full btn-mono-primary flex items-center justify-center text-base font-bold shrink-0">詠</span>
+          <div class="min-w-0"><div id="settingsUserName" class="text-sm font-bold truncate">詠雄</div><div id="settingsUserEmail" class="text-xs opacity-60 truncate">本機模式</div></div>
+        </div>
+        <button id="openLoginFromSettingsBtn" type="button" class="px-3.5 py-2 rounded-full btn-mono-primary text-xs font-bold shrink-0">登入／切換</button>
+      </div>
+
+      <!-- Multi-API Failover Pool + Webhook Notifications -->
+      <div class="space-y-2">
+        <div class="text-xs font-semibold opacity-60 px-1">多 API 備援池與外部推播</div>
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs"><span class="font-bold">① Groq / Ollama / OpenAI 相容</span><button id="fillGroqPresetBtn" type="button" class="px-2.5 py-1 rounded-full border border-white/20 text-[10px] font-mono">帶入 Groq 免費極速</button></div>
+          <input id="customEndpointInput" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" class="w-full h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="customModelInput" type="text" placeholder="llama-3.1-8b-instant" class="h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+            <input id="customKeyInput" type="password" placeholder="API Key (gsk_...)" class="h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+          </div>
+          <div class="pt-2 border-t border-white/10 text-xs font-bold">② Gemini API</div>
+          <input id="geminiKeyInput" type="password" placeholder="Gemini API Key (AIzaSy...)" class="w-full h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="modelSelect" class="h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono"><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="gemini-3.8-pro">gemini-3.8-pro</option></select>
+            <select id="intervalSelect" class="h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono"><option value="3000">3秒/次</option><option value="12000">12秒/次 (防限流)</option></select>
+          </div>
+          <div class="pt-2 border-t border-white/10 text-xs font-bold">③ Discord / Telegram 推播 Webhook（選填）</div>
+          <input id="notifyWebhookInput" type="url" placeholder="https://discord.com/api/webhooks/..." class="w-full h-10 px-3 rounded-xl bg-black/40 border border-white/12 text-xs font-mono" />
+          <button id="saveSettingsBtn" type="button" class="w-full h-11 rounded-xl btn-mono-primary font-bold text-sm">儲存所有設定</button>
+        </div>
+      </div>
+
+      <!-- Switches -->
+      <div class="app-card rounded-2xl divide-y divide-white/10">
+        <div class="p-4 flex items-center justify-between"><div><div class="text-sm font-medium">觸覺回饋</div></div><button id="swHaptic" type="button" class="ios-switch on"></button></div>
+        <div class="p-4 flex items-center justify-between"><div><div class="text-sm font-medium">自動語音朗讀</div></div><button id="swAutoSpeak" type="button" class="ios-switch"></button></div>
+        <div class="p-4 flex items-center justify-between"><div><div class="text-sm font-medium">AI 金庫銀行鎖</div></div><button id="swVaultLock" type="button" class="ios-switch on"></button></div>
+      </div>
+
+      <!-- Appearance & Font Size -->
+      <div class="app-card rounded-2xl p-4 space-y-3">
+        <div class="text-xs font-semibold opacity-60">外觀與字體大小</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-theme="light" class="theme-card py-2.5 rounded-xl border border-white/15 text-xs font-medium">淺色</button>
+          <button type="button" data-theme="dark" class="theme-card py-2.5 rounded-xl border border-white text-xs font-bold">純黑 OLED</button>
+          <button type="button" data-theme="system" class="theme-card py-2.5 rounded-xl border border-white/15 text-xs font-medium">系統</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-fsize="sm" class="fsize-btn py-2 rounded-xl border border-white/15 text-xs">小字體</button>
+          <button type="button" data-fsize="md" class="fsize-btn py-2 rounded-xl btn-mono-primary text-xs font-bold">標準</button>
+          <button type="button" data-fsize="lg" class="fsize-btn py-2 rounded-xl border border-white/15 text-xs">大字體</button>
+        </div>
+      </div>
+
+      <!-- Full Encrypted Backup & Sync -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="backupAllBtn" type="button" class="app-card rounded-2xl p-3.5 text-xs font-semibold">一鍵完整備份 (.json)</button>
+        <label for="restoreAllFile" class="cursor-pointer app-card rounded-2xl p-3.5 text-xs font-semibold text-center">匯入還原備份</label>
+        <input id="restoreAllFile" type="file" accept=".json" class="hidden" />
+      </div>
+
+      <button id="signOutBtn" type="button" class="w-full app-card rounded-2xl p-4 flex items-center gap-3 text-red-400">
+        <i data-lucide="log-out" class="w-5 h-5"></i><span class="text-sm font-semibold">登出並鎖定帳號</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODERN LOGIN OVERLAY -->
+  <div id="authOverlay" class="hidden fixed inset-0 z-[60] flex flex-col items-center justify-center p-5 safe-top safe-bottom" style="background-color: var(--bg-main);">
+    <div class="w-full max-w-sm space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-3xl app-card flex items-center justify-center"><i data-lucide="sparkles" class="w-8 h-8"></i></div>
+        <h1 class="text-2xl font-bold">NEXUS 24/7</h1>
+        <p class="text-xs opacity-60">新世代無密碼登入 · 純黑純白旗艦系統</p>
+      </div>
+      <div class="app-card rounded-3xl p-5 space-y-4">
+        <button id="authPasskeyBtn" type="button" class="w-full h-14 rounded-2xl btn-mono-primary font-bold text-sm inline-flex items-center justify-center gap-2">
+          <i data-lucide="scan-face" class="w-5 h-5"></i><span>使用 Face ID / Passkey 一鍵登入</span>
+        </button>
+        <form id="authEmailForm" class="space-y-2.5">
+          <input id="authNameInput" type="text" placeholder="顯示名稱（例如：詠雄）" class="w-full h-12 px-4 rounded-xl bg-black/40 border border-white/12 text-sm" />
+          <input id="authEmailInput" type="email" placeholder="電子郵件" required class="w-full h-12 px-4 rounded-xl bg-black/40 border border-white/12 text-sm" />
+          <button type="submit" class="w-full h-12 rounded-xl border border-white/25 font-bold text-sm">無密碼登入</button>
+        </form>
+        <button id="authGuestBtn" type="button" class="w-full h-10 text-xs opacity-65">以本機模式進入</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="fixed top-16 inset-x-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const AGENTS = {
+        arch:   { id: 'arch',   code: 'ARCH-01',   name: '系統架構師',   icon: 'layers',       desc: '拆解架構與模組設計',   enabled: true, temp: 0.5, score: 0 },
+        dev:    { id: 'dev',    code: 'DEV-02',    name: '全端工程師',   icon: 'code-2',       desc: '直接修改本網站與寫碼', enabled: true, temp: 0.4, score: 0 },
+        uiux:   { id: 'uiux',   code: 'UIUX-03',   name: '視覺體驗師',   icon: 'palette',      desc: '優化黑白極簡與手感',   enabled: true, temp: 0.6, score: 0 },
+        qa:     { id: 'qa',     code: 'QA-04',     name: '稽核測試師',   icon: 'check-circle', desc: '抓漏洞與零假資料驗證', enabled: true, temp: 0.2, score: 0 },
+        ops:    { id: 'ops',    code: 'OPS-05',    name: '維運部署師',   icon: 'server',       desc: '24/7 穩定運行與快照',  enabled: true, temp: 0.3, score: 0 },
+        vault:  { id: 'vault',  code: 'VAULT-06',  name: 'AI 金庫管理師',icon: 'landmark',     desc: '託管資金與再投資配置', enabled: true, temp: 0.3, score: 0 },
+        growth: { id: 'growth', code: 'GROWTH-07', name: '商業變現專家', icon: 'trending-up',  desc: '產品定價與轉換漏斗',   enabled: true, temp: 0.6, score: 0 },
+        data:   { id: 'data',   code: 'DATA-08',   name: '數據分析師',   icon: 'bar-chart-3',  desc: '解讀真實帳本與效率',   enabled: true, temp: 0.3, score: 0 },
+        sec:    { id: 'sec',    code: 'SEC-09',    name: '資安防禦專家', icon: 'shield',       desc: '防範注入與守住外站鎖', enabled: true, temp: 0.2, score: 0 },
+        copy:   { id: 'copy',   code: 'COPY-10',   name: '內容行銷專家', icon: 'megaphone',    desc: '高轉換文案與社群推廣', enabled: true, temp: 0.7, score: 0 }
+      };
+
+      const PROMPT_LIB = [
+        { title: '商業變現拆解', text: '請針對我目前的商品與技能，提出 3 個零假資料、本週就能收款的合法變現方案並投票選出最佳解。' },
+        { title: '生成純黑產品銷售頁', text: '請全端 AI 與視覺 AI 合作，直接撰寫一個純黑底純白主色的高轉換對外服務介紹頁 HTML。' },
+        { title: 'Red Team 嚴格壓力測試', text: '請稽核師與資安專家專門攻擊我們目前的計畫，找出成本盲點、技術風險與改進方案。' },
+        { title: '產出 GitHub 技術規格書', text: '請將目前討論定案的架構、規則與部署步驟整理成專業的 README.md 技術規格書。' }
+      ];
+
+      const state = {
+        tab: 'chat', theme: 'dark', fontSize: 'md', haptic: true, autoSpeak: false, bankLock: true,
+        incognito: false, replayOnly: false, chatMode: 'relay', depth: 'standard', maxRounds: 0,
+        user: null, workspace: '預設工作區', workspaces: ['預設工作區', 'XENOR', 'ZSM SHOP'],
+        customEndpoint: '', customModel: '', customKey: '', geminiApiKey: '', geminiModel: 'gemini-3.8-flash',
+        intervalMs: 12000, webgpuModel: 'SmolLM2-360M-Instruct-q4f16_1-MLC', webllmEngine: null, webllmLoadedModel: null,
+        notifyWebhook: '', ghToken: '',
+        running: false, inFlight: false, cycle: 0, stepIndex: 0, roundsRun: 0, priorityAgentId: null,
+        mission: '討論如何合法自動化變現並持續優化本網站',
+        rules: ['所有數據必須為真實資料，禁止虛構數字', 'AI 僅能修改本網站本身，嚴禁存取其他網站', '賺到的錢先留存 AI 金庫，不自動存銀行'],
+        memories: [], actionTasks: [], ragDocs: [], products: [], messages: [], sessions: [],
+        files: [], activeFileId: null, snapshots: [], vaultLedger: [], realTokens: 0, realApiCostUsd: 0,
+        attachment: null, pendingInjection: null, timer: null, chart: null, dataSheetMode: 'memory', lastJsError: ''
+      };
+
+      try {
+        const g = (k) => localStorage.getItem(k);
+        if (g('nexus_real_gemini_key')) state.geminiApiKey = g('nexus_real_gemini_key');
+        if (g('nexus_custom_endpoint')) state.customEndpoint = g('nexus_custom_endpoint');
+        if (g('nexus_custom_model')) state.customModel = g('nexus_custom_model');
+        if (g('nexus_custom_key')) state.customKey = g('nexus_custom_key');
+        if (g('nexus_notify_webhook')) state.notifyWebhook = g('nexus_notify_webhook');
+        if (g('nexus_theme')) state.theme = g('nexus_theme');
+        if (g('nexus_fsize')) state.fontSize = g('nexus_fsize');
+        if (g('nexus_real_vault_ledger')) state.vaultLedger = JSON.parse(g('nexus_real_vault_ledger')) || [];
+        if (g('nexus_chat_sessions')) state.sessions = JSON.parse(g('nexus_chat_sessions')) || [];
+        if (g('nexus_long_term_memory')) state.memories = JSON.parse(g('nexus_long_term_memory')) || [];
+        if (g('nexus_action_tasks')) state.actionTasks = JSON.parse(g('nexus_action_tasks')) || [];
+        if (g('nexus_rag_docs')) state.ragDocs = JSON.parse(g('nexus_rag_docs')) || [];
+        if (g('nexus_products')) state.products = JSON.parse(g('nexus_products')) || [];
+        if (g('nexus_auth_user')) state.user = JSON.parse(g('nexus_auth_user'));
+        if (g('nexus_draft_input')) $('chatInput') && ($('chatInput').value = g('nexus_draft_input'));
+      } catch (_) {}
+
+      const $ = (id) => document.getElementById(id);
+      const nowTime = () => new Date().toTimeString().slice(0, 8);
+      const fmtUsd = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const saveLS = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (_) {} };
+
+      function showToast(msg) {
+        const d = document.createElement('div');
+        d.className = 'px-4 py-3 rounded-2xl ios-glass text-xs font-medium msg-enter';
+        d.textContent = msg; $('toastBox').appendChild(d);
+        setTimeout(() => d.remove(), 3000);
+      }
+      function copyText(t) {
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(() => showToast('已複製')).catch(() => fallbackCopy(t));
+        else fallbackCopy(t);
+      }
+      function fallbackCopy(t) {
+        const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('已複製'); } catch (_) {} ta.remove();
+      }
+      function downloadFile(name, content, mime = 'text/plain;charset=utf-8') {
+        const b = new Blob([content], { type: mime }); const u = URL.createObjectURL(b);
+        const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+      }
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/[*`#]/g, '')); u.lang = 'zh-TW'; u.rate = 1.08; window.speechSynthesis.speak(u); } catch (_) {}
+      }
+      async function notifyWebhook(content) {
+        if (!state.notifyWebhook) return;
+        try { await fetch(state.notifyWebhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: `[NEXUS 24/7] ${content}` }) }); } catch (_) {}
+      }
+
+      // Double Confirmation Modal Helper
+      let pendingConfirmFn = null;
+      function askConfirm(title, desc, onOk) {
+        $('confirmTitle').textContent = title; $('confirmDesc').textContent = desc;
+        pendingConfirmFn = onOk; $('confirmModal').classList.remove('hidden');
+      }
+      $('confirmCancelBtn').addEventListener('click', () => { pendingConfirmFn = null; $('confirmModal').classList.add('hidden'); });
+      $('confirmOkBtn').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); if (pendingConfirmFn) { const fn = pendingConfirmFn; pendingConfirmFn = null; fn(); } });
+
+      // Theme & Font Size
+      function applyTheme(t) {
+        state.theme = t; saveLS('nexus_theme', t);
+        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.classList.toggle('light-theme', t === 'light' || (t === 'system' && prefersLight));
+        document.querySelectorAll('.theme-card').forEach(c => c.classList.toggle('border-white', c.dataset.theme === t));
+      }
+      function applyFontSize(sz) {
+        state.fontSize = sz; saveLS('nexus_fsize', sz);
+        document.documentElement.classList.remove('font-sm', 'font-lg');
+        if (sz === 'sm') document.documentElement.classList.add('font-sm');
+        if (sz === 'lg') document.documentElement.classList.add('font-lg');
+        document.querySelectorAll('.fsize-btn').forEach(b => {
+          b.className = b.dataset.fsize === sz ? 'fsize-btn py-2 rounded-xl btn-mono-primary text-xs font-bold' : 'fsize-btn py-2 rounded-xl border border-white/15 text-xs';
+        });
+      }
+
+      // Haptic + Ripple + Swipe Drawer + Cmd+K
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('button'); if (!btn || btn.disabled) return;
+        if (state.haptic) { try { if (navigator.vibrate) navigator.vibrate(8); } catch (_) {} }
+        btn.classList.add('ripple-host');
+        const r = btn.getBoundingClientRect(); const sz = Math.max(r.width, r.height) * 0.9;
+        const w = document.createElement('span'); w.className = 'ripple-wave';
+        w.style.width = `${sz}px`; w.style.height = `${sz}px`; w.style.left = `${e.clientX - r.left - sz / 2}px`; w.style.top = `${e.clientY - r.top - sz / 2}px`;
+        btn.appendChild(w); setTimeout(() => w.remove(), 420);
+      });
+      let sx = 0, sy = 0;
+      document.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx, dy = Math.abs(e.changedTouches[0].clientY - sy);
+        if (sx < 30 && dx > 65 && dy < 50) { renderDrawer(); $('leftDrawerOverlay').classList.remove('hidden'); }
+        if (dx < -70 && dy < 50 && !$('leftDrawerOverlay').classList.contains('hidden')) $('leftDrawerOverlay').classList.add('hidden');
+      }, { passive: true });
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); }
+        if (e.key === 'Escape') $('cmdPalette').classList.add('hidden');
+      });
+
+      // Tabs
+      function switchTab(t) {
+        state.tab = t;
+        document.querySelectorAll('.tab-view').forEach(v => { const act = v.id === `view-${t}`; v.classList.toggle('hidden', !act); if (t === 'chat') v.classList.toggle('flex', act); });
+        document.querySelectorAll('.dock-btn').forEach(b => {
+          b.className = b.dataset.tab === t ? 'dock-btn py-2 rounded-full btn-mono-primary flex flex-col items-center justify-center' : 'dock-btn py-2 rounded-full opacity-65 flex flex-col items-center justify-center';
+        });
+        if (t === 'vault') renderVault();
+      }
+      document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      // Scope Guard + Snapshots
+      function isExternalMutation(str) {
+        const s = String(str || '').toLowerCase();
+        return /https?:\/\/(?!generativelanguage\.googleapis\.com|api\.groq\.com|api\.github\.com|discord\.com)/i.test(s) || /<script\b|<iframe\b|location\.href/i.test(s);
+      }
+      function applySelfMod(agentCode, headline, subtext) {
+        const snap = { ver: `v${state.snapshots.length + 1}`, time: nowTime(), agent: agentCode, headline: String(headline).slice(0, 75), subtext: String(subtext).slice(0, 120) };
+        state.snapshots.unshift(snap);
+        $('aiHeroHeadline').textContent = snap.headline; $('aiHeroSubtext').textContent = snap.subtext;
+        $('aiSelfModBanner').classList.remove('hidden'); renderCodeTab();
+      }
+
+      // Markdown Renderer
+      function md(raw) {
+        let s = esc(raw);
+        s = s.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-xs">$1</code>');
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold">$1</strong>');
+        return s.split('\n').map(l => l ? `<p class="mb-2 last:mb-0">${l}</p>` : '').join('');
+      }
+
+      function renderChat() {
+        const list = state.replayOnly ? state.messages.filter(m => m.adopted || m.agentId === 'user' || m.isSummary) : state.messages;
+        const hasMsgs = state.messages.length > 0;
+        $('chatWelcome').classList.toggle('hidden', hasMsgs);
+        $('chatMessages').classList.toggle('hidden', !hasMsgs);
+        $('chatMetaStrip').classList.toggle('hidden', !hasMsgs && !state.incognito);
+        $('metaModeBadge').textContent = state.chatMode === 'debate' ? '平行辯論' : state.chatMode === 'redteam' ? '反方挑刺' : '接力模式';
+        $('metaDepthBadge').textContent = state.depth === 'fast' ? '極速' : state.depth === 'deep' ? '深度' : '標準';
+        $('metaIncognitoBadge').classList.toggle('hidden', !state.incognito);
+        $('toggleReplayFilterBtn').textContent = state.replayOnly ? '顯示全部' : '只看精華';
+        if (!hasMsgs) return;
+
+        $('chatMessages').innerHTML = list.map(m => {
+          if (m.agentId === 'user') {
+            return `<div class="msg-enter flex justify-end"><div class="max-w-[84%] rounded-3xl rounded-tr-md px-4 py-3 btn-mono-primary chat-prose font-medium">${esc(m.text)}</div></div>`;
+          }
+          const ag = AGENTS[m.agentId] || AGENTS.arch;
+          return `
+            <article class="msg-enter flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full app-card flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="${ag.icon}" class="w-4 h-4"></i></div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-sm font-semibold">${esc(ag.name)}</span>
+                  <span class="text-[10px] font-mono opacity-55">${esc(ag.code)}</span>
+                  ${m.adopted ? '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded-full btn-mono-primary font-bold">已採納</span>' : ''}
+                  <span class="text-[10px] font-mono opacity-45 ml-auto">${m.time}${m.provider ? ` · ${m.provider}` : ''}</span>
+                </div>
+                <div id="msg-body-${m.id}" class="chat-prose opacity-95">${md(m.text)}</div>
+                <div class="mt-2 flex flex-wrap items-center gap-1 opacity-60 hover:opacity-100 transition">
+                  <button type="button" data-copy-m="${m.id}" class="px-2 py-1 rounded-lg hover:bg-white/10 text-[11px]">複製</button>
+                  <button type="button" data-adopt-m="${m.id}" class="px-2 py-1 rounded-lg hover:bg-white/10 text-[11px]">採納+1</button>
+                  <button type="button" data-speak-m="${m.id}" class="px-2 py-1 rounded-lg hover:bg-white/10 text-[11px]">朗讀</button>
+                  <button type="button" data-mem-m="${m.id}" class="px-2 py-1 rounded-lg hover:bg-white/10 text-[11px]">存記憶</button>
+                  <button type="button" data-branch-m="${m.id}" class="px-2 py-1 rounded-lg hover:bg-white/10 text-[11px]">分支</button>
+                  <button type="button" data-task-m="${m.id}" class="px-2 py-1 rounded-lg hover:bg-white/10 text-[11px]">轉待辦</button>
+                  <button type="button" data-studio-m="${m.id}" class="px-2 py-1 rounded-lg hover:bg-white/10 text-[11px]">轉成品</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+        $('chatScrollArea').scrollTop = $('chatScrollArea').scrollHeight;
+      }
+
+      // RAG Lite Context + Prompt Builder
+      function getRagContext(query) {
+        if (!state.ragDocs.length) return '';
+        const q = String(query || '').toLowerCase();
+        const scored = state.ragDocs.map(d => ({ d, score: d.content.toLowerCase().includes(q.slice(0, 6)) ? 2 : 1 })).slice(0, 2);
+        return '\n本機知識庫參考：\n' + scored.map(x => `[${x.d.name}]: ${x.d.content.slice(0, 260)}`).join('\n');
+      }
+
+      function buildPrompt(agent, injection) {
+        const hist = state.messages.slice(-5).map(m => `[${m.agentCode}]: ${m.text}`).join('\n');
+        const mems = state.memories.length ? `\n長期記憶：\n${state.memories.slice(0, 6).map(x => `- ${x}`).join('\n')}` : '';
+        const prods = state.products.length ? `\n真實商品目錄：${state.products.map(p => `${p.name}($${p.price})`).join('、')}` : '';
+        const rag = getRagContext(injection || state.mission);
+        const modeGuide = state.chatMode === 'redteam'
+          ? '目前是【反方挑刺 Red Team 模式】，請嚴格找出前一個方案的漏洞、成本盲點或合規風險，不准只會附和！'
+          : state.chatMode === 'debate'
+          ? '目前是【平行辯論投票模式】，請提出你獨立的立場與具體方案，並明確表態支持或反對前面哪位夥伴。'
+          : '請像真人夥伴聊天一樣輕鬆自然、直接接話並推進實作。';
+        const depthGuide = state.depth === 'fast' ? '請控制在 2 句內極速講重點。' : state.depth === 'deep' ? '請給出深入架構細節或完整可執行步驟（4~6 句）。' : '請用 2~4 句自然口語且專業準確地發言。';
+        const attachNote = state.attachment && state.attachment.text ? `\n使用者附加檔案 [${state.attachment.name}]：\n${state.attachment.text.slice(0, 1200)}` : '';
+        return `你是「${agent.name}（${agent.code}）」，強項：${agent.desc}。${modeGuide}${depthGuide}
+鐵律：絕不編造假營收或假數據（真實金庫餘額 ${fmtUsd(computeVault().bal)}）；僅限優化本網站，禁止操作外站；賺到的錢先留存 AI 金庫。
+工作區：${state.workspace}｜目標：${state.mission}｜規則：${state.rules.join('；')}${mems}${prods}${rag}${attachNote}
+${injection ? `使用者插話：「${injection}」` : ''}
+最近對話：\n${hist || '（剛開場，由你先切入！）'}`;
+      }
+
+      // Multi-API Streaming + Failover Pool
+      function getFailoverPool() {
+        const pool = [];
+        if (state.customEndpoint && state.customModel) pool.push('openai');
+        if (state.geminiApiKey) pool.push('gemini');
+        if ('gpu' in navigator) pool.push('webgpu');
+        return pool;
+      }
+
+      async function streamOpenAI(prompt, temp, onChunk) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.customKey) headers['Authorization'] = `Bearer ${state.customKey}`;
+        const maxT = state.depth === 'fast' ? 160 : state.depth === 'deep' ? 520 : 280;
+        const res = await fetch(state.customEndpoint, { method: 'POST', headers, body: JSON.stringify({ model: state.customModel, messages: [{ role: 'user', content: prompt }], temperature: temp, max_tokens: maxT, stream: true }) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let full = '', buf = '';
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split('\n'); buf = lines.pop() || '';
+          for (const ln of lines) {
+            if (!ln.startsWith('data:')) continue;
+            const p = ln.slice(5).trim(); if (p === '[DONE]') continue;
+            try { const d = JSON.parse(p)?.choices?.[0]?.delta?.content || ''; if (d) { full += d; onChunk(full); } } catch (_) {}
+          }
+        }
+        return { text: full, tokens: Math.max(1, Math.round(full.length / 2)), costUsd: 0 };
+      }
+
+      async function streamGemini(prompt, temp, onChunk) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(state.geminiApiKey)}`;
+        const parts = [{ text: prompt }];
+        if (state.attachment && state.attachment.imageBase64) {
+          parts.push({ inline_data: { mime_type: state.attachment.mime || 'image/png', data: state.attachment.imageBase64 } });
+        }
+        const maxT = state.depth === 'fast' ? 180 : state.depth === 'deep' ? 600 : 320;
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: temp, maxOutputTokens: maxT } }) });
+        if (!res.ok) { let det = `HTTP ${res.status}`; try { const j = await res.json(); if (j?.error?.message) det = j.error.message; } catch (_) {} throw new Error(det); }
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let full = '', buf = '', realTokens = 0;
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split('\n'); buf = lines.pop() || '';
+          for (const ln of lines) {
+            if (!ln.startsWith('data:')) continue;
+            try {
+              const j = JSON.parse(ln.slice(5).trim());
+              const d = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (d) { full += d; onChunk(full); }
+              if (j?.usageMetadata?.totalTokenCount) realTokens = j.usageMetadata.totalTokenCount;
+            } catch (_) {}
+          }
+        }
+        const tok = realTokens || Math.round(full.length / 2);
+        return { text: full, tokens: tok, costUsd: (tok / 1_000_000) * 0.15 };
+      }
+
+      async function streamWebGPU(prompt, temp, onChunk) {
+        if (!state.webllmEngine || state.webllmLoadedModel !== state.webgpuModel) {
+          const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+          state.webllmEngine = await webllm.CreateMLCEngine(state.webgpuModel, { initProgressCallback: (r) => { $('typingText').textContent = `載入 $0 本機模型 ${Math.round((r.progress || 0) * 100)}%...`; } });
+          state.webllmLoadedModel = state.webgpuModel;
+        }
+        const chunks = await state.webllmEngine.chat.completions.create({ messages: [{ role: 'user', content: prompt }], temperature: temp, max_tokens: 240, stream: true });
+        let full = '';
+        for await (const ch of chunks) { const d = ch?.choices?.[0]?.delta?.content || ''; if (d) { full += d; onChunk(full); } }
+        return { text: full, tokens: Math.max(1, Math.round(full.length / 2)), costUsd: 0 };
+      }
+
+      async function runWithFailover(agent, injection, msgId) {
+        const pool = getFailoverPool();
+        if (!pool.length) throw new Error('請點上方狀態列填入 Groq 或 Gemini API Key（或改用支援 WebGPU 的電腦）');
+        const prompt = buildPrompt(agent, injection);
+        let lastErr = null; const t0 = performance.now();
+        for (const prov of pool) {
+          try {
+            $('typingText').textContent = `${agent.name} · ${prov.toUpperCase()} 逐字輸出中...`;
+            $('vrSpeakerName').textContent = `${agent.name} (${agent.code})`;
+            const onChunk = (live) => {
+              const m = state.messages.find(x => x.id === msgId);
+              if (m) { m.text = live; m.provider = prov.toUpperCase(); }
+              const el = document.getElementById(`msg-body-${msgId}`);
+              if (el) { el.innerHTML = md(live); $('chatScrollArea').scrollTop = $('chatScrollArea').scrollHeight; }
+              $('vrTranscript').textContent = live;
+              const sec = Math.max(0.2, (performance.now() - t0) / 1000);
+              $('speedBadge').textContent = `${Math.round((live.length / 2) / sec)} tok/s`;
+            };
+            const r = prov === 'openai' ? await streamOpenAI(prompt, agent.temp, onChunk) : prov === 'gemini' ? await streamGemini(prompt, agent.temp, onChunk) : await streamWebGPU(prompt, agent.temp, onChunk);
+            return { ...r, provider: prov };
+          } catch (e) { lastErr = e; }
+        }
+        throw lastErr || new Error('所有引擎暫時忙碌');
+      }
+
+      function scheduleTick(ms) { if (state.timer) clearTimeout(state.timer); if (state.running) state.timer = setTimeout(runStep, ms); }
+
+      async function runStep() {
+        if (!state.running || state.inFlight) return;
+        if (state.maxRounds > 0 && state.roundsRun >= state.maxRounds) {
+          stopLoop(); showToast(`已達掛機熔斷上限（${state.maxRounds} 輪），已自動停止`);
+          notifyWebhook(`已完成 ${state.maxRounds} 輪自動討論並安全暫停。`); return;
+        }
+        state.inFlight = true;
+        const active = Object.values(AGENTS).filter(a => a.enabled).sort((a, b) => b.score - a.score);
+        if (!active.length) { state.inFlight = false; stopLoop(); return; }
+        if (state.stepIndex >= active.length) { state.stepIndex = 0; state.cycle += 1; }
+        let agent = active[state.stepIndex];
+        if (state.priorityAgentId && AGENTS[state.priorityAgentId]?.enabled) { agent = AGENTS[state.priorityAgentId]; state.priorityAgentId = null; }
+        const inj = state.pendingInjection; state.pendingInjection = null;
+        const msgId = `m-${Date.now()}`;
+        state.messages.push({ id: msgId, agentId: agent.id, agentCode: agent.code, text: '...', time: nowTime(), provider: '', adopted: false });
+        renderChat(); renderHeader(agent.name);
+
+        try {
+          const { text, tokens, costUsd, provider } = await runWithFailover(agent, inj, msgId);
+          state.inFlight = false; state.attachment = null; $('attachmentPreviewBar').classList.add('hidden');
+          if (!state.running) return;
+          state.realTokens += tokens; state.realApiCostUsd += costUsd; state.roundsRun += 1;
+          const m = state.messages.find(x => x.id === msgId);
+          if (m) { m.text = text || '（已確認）'; m.provider = provider.toUpperCase(); }
+          renderChat(); renderVault();
+          if (state.autoSpeak || !$('voiceRoomOverlay').classList.contains('hidden')) speakText(`${agent.name}說：${text}`);
+          if (agent.id === 'dev' && text.length > 20) applySelfMod(agent.code, `最新實作 · ${agent.name}`, text.slice(0, 90));
+          state.stepIndex += 1;
+          scheduleTick(provider === 'gemini' ? state.intervalMs : 500);
+        } catch (err) {
+          state.inFlight = false;
+          state.messages = state.messages.filter(x => x.id !== msgId); renderChat();
+          const msg = String(err.message || '');
+          if (!/填入|api key|401|403/i.test(msg) && state.running) { $('typingText').textContent = '雲端忙碌，6 秒後自動重試...'; scheduleTick(6000); return; }
+          stopLoop(); showToast(msg); openSettings();
+        }
+      }
+
+      function renderHeader(speakingName) {
+        const pool = getFailoverPool();
+        $('headerTitleText').textContent = state.running
+          ? `${speakingName || '10 AI'} 運行中 · ${state.workspace}`
+          : `${state.workspace} · ${pool.length ? pool.length + ' 組備援' : '設定引擎'}`;
+        $('statusDot').className = state.running ? 'w-2 h-2 rounded-full bg-white shrink-0' : 'w-2 h-2 rounded-full bg-white/35 shrink-0';
+        $('runningControlBar').classList.toggle('hidden', !state.running);
+        $('liveThinkingRow').classList.toggle('hidden', !state.running);
+        $('activeCountPill').textContent = String(Object.values(AGENTS).filter(a => a.enabled).length);
+        $('toggleIncognitoBtn').classList.toggle('btn-mono-primary', state.incognito);
+      }
+      function startLoop() { if (!state.running) { state.running = true; state.roundsRun = 0; renderHeader(); scheduleTick(120); } }
+      function stopLoop() { state.running = false; if (state.timer) clearTimeout(state.timer); renderHeader(); }
+
+      // Pure JS Multi-File Uncompressed ZIP Builder (Zero external dependency!)
+      function buildSimpleZip(fileList) {
+        const enc = new TextEncoder();
+        const parts = [], central = []; let offset = 0;
+        const crcTable = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); crcTable[n] = c; }
+        const crc32 = (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+        for (const f of fileList) {
+          const nameB = enc.encode(f.name), dataB = enc.encode(f.content), crc = crc32(dataB);
+          const lh = new DataView(new ArrayBuffer(30));
+          lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint32(14, crc, true);
+          lh.setUint32(18, dataB.length, true); lh.setUint32(22, dataB.length, true); lh.setUint16(26, nameB.length, true);
+          parts.push(new Uint8Array(lh.buffer), nameB, dataB);
+          const cd = new DataView(new ArrayBuffer(46));
+          cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint32(16, crc, true);
+          cd.setUint32(20, dataB.length, true); cd.setUint32(24, dataB.length, true); cd.setUint16(28, nameB.length, true); cd.setUint32(42, offset, true);
+          central.push(new Uint8Array(cd.buffer), nameB);
+          offset += 30 + nameB.length + dataB.length;
+        }
+        const cdSize = central.reduce((s, a) => s + a.length, 0);
+        const eocd = new DataView(new ArrayBuffer(22));
+        eocd.setUint32(0, 0x06054b50, true); eocd.setUint16(8, fileList.length, true); eocd.setUint16(10, fileList.length, true);
+        eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
+        return new Blob([...parts, ...central, new Uint8Array(eocd.buffer)], { type: 'application/zip' });
+      }
+
+      // Vault & Break-Even & Products
+      function computeVault() {
+        let rev = 0, bal = 0; const pts = [];
+        state.vaultLedger.forEach((tx, i) => {
+          const a = Number(tx.amount) || 0;
+          if (tx.type === 'inflow') { rev += a; bal += a; } else bal -= a;
+          pts.push({ label: `#${i + 1}`, val: Number(bal.toFixed(2)) });
+        });
+        return { rev, bal, pts };
+      }
+      function renderVault() {
+        const v = computeVault();
+        $('kpiVaultBalance').textContent = fmtUsd(v.bal);
+        $('kpiTotalRevenue').textContent = fmtUsd(v.rev);
+        $('kpiRealApiCost').textContent = '$' + state.realApiCostUsd.toFixed(3);
+        $('kpiTotalTokens').textContent = state.realTokens.toLocaleString();
+        $('toggleBankLockBtn').textContent = state.bankLock ? '銀行鎖：開' : '銀行鎖：關';
+        $('swVaultLock').classList.toggle('on', state.bankLock);
+        if (!state.vaultLedger.length) {
+          $('vaultLedgerList').innerHTML = '<div class="py-6 text-center opacity-50 font-mono">尚無真實交易（$0.00）</div>';
+          $('chartEmptyNotice').classList.remove('hidden'); $('chartWrap').classList.add('hidden');
+        } else {
+          $('chartEmptyNotice').classList.add('hidden'); $('chartWrap').classList.remove('hidden');
+          $('vaultLedgerList').innerHTML = [...state.vaultLedger].reverse().map(tx => `<div class="py-2 flex justify-between"><div><div>${esc(tx.source)}</div><div class="text-[10px] font-mono opacity-50">${tx.time} · ${tx.type}</div></div><div class="font-mono font-bold">${tx.type === 'inflow' ? '+' : '-'}${fmtUsd(tx.amount)}</div></div>`).join('');
+          if (window.Chart) {
+            if (!state.chart) state.chart = new Chart($('revenueChart'), { type: 'line', data: { labels: v.pts.map(p => p.label), datasets: [{ data: v.pts.map(p => p.val), borderColor: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.12)', fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+            else { state.chart.data.labels = v.pts.map(p => p.label); state.chart.data.datasets[0].data = v.pts.map(p => p.val); state.chart.update('none'); }
+          }
+        }
+        renderProducts(); updateCalc();
+      }
+      function updateCalc() {
+        const p = Number($('calcPrice').value) || 0, f = Number($('calcFixed').value) || 0, fee = Number($('calcFee').value) || 0;
+        const net = Math.max(0, p * (1 - fee / 100));
+        $('calcNetUnit').textContent = fmtUsd(net);
+        $('calcBreakEven').textContent = net > 0 ? `${Math.ceil(f / net)} 單` : '—';
+        $('calcNet100').textContent = fmtUsd(net * 100 - f);
+      }
+      function renderProducts() {
+        $('productList').innerHTML = state.products.length
+          ? state.products.map((p, i) => `<div class="app-card rounded-xl p-3 flex items-center justify-between text-xs"><div><div class="font-bold">${esc(p.name)}</div><div class="font-mono opacity-60">${fmtUsd(p.price)}</div></div><button type="button" data-rm-prod="${i}" class="opacity-60">×</button></div>`).join('')
+          : '<div class="app-card rounded-xl p-5 text-center text-xs opacity-50">尚無商品，新增後 10 位 AI 可直接引用幫你優化賣點</div>';
+      }
+
+      // Code Tab Render
+      function renderCodeTab() {
+        $('codeCountNum').textContent = String(state.files.length);
+        $('modCountNum').textContent = String(state.snapshots.length);
+        $('fileTabs').innerHTML = state.files.length ? state.files.map(f => `<button type="button" data-fid="${f.id}" class="px-2.5 py-1 rounded-full text-xs font-mono ${f.id === state.activeFileId ? 'btn-mono-primary font-bold' : 'opacity-60'}">${esc(f.name)}</button>`).join('') : '<span class="text-xs font-mono opacity-50">尚無檔案</span>';
+        const cur = state.files.find(f => f.id === state.activeFileId);
+        if (cur) { $('activeFileName').textContent = cur.name; $('codeDisplay').textContent = cur.content; $('ghDiffPreview').textContent = cur.content.split('\n').slice(0, 12).map(l => '+ ' + l).join('\n'); }
+        $('selfModLogList').innerHTML = state.snapshots.length
+          ? state.snapshots.map((s, i) => `<div class="app-card rounded-xl p-3 flex justify-between items-center text-xs"><div><div class="font-mono font-bold">${s.ver} · ${s.agent} · ${s.time}</div><div class="opacity-65 truncate">${esc(s.subtext)}</div></div><button type="button" data-rsnap="${i}" class="px-2.5 py-1 rounded-full btn-mono-primary text-[10px] font-bold">還原</button></div>`).join('')
+          : '<div class="app-card rounded-xl p-5 text-center text-xs opacity-50">尚無改版快照</div>';
+      }
+
+      // Drawer, Squad, DataSheet & Command Palette Renderers
+      function renderDrawer() {
+        $('workspaceSelect').innerHTML = state.workspaces.map(w => `<option value="${esc(w)}" ${w === state.workspace ? 'selected' : ''}>${esc(w)}</option>`).join('');
+        $('drawerMemCount').textContent = String(state.memories.length);
+        $('drawerTaskCount').textContent = String(state.actionTasks.filter(t => !t.done).length);
+        $('drawerRagCount').textContent = String(state.ragDocs.length);
+        const q = $('drawerSearchInput').value.trim().toLowerCase();
+        const list = q ? state.sessions.filter(s => s.title.toLowerCase().includes(q)) : state.sessions;
+        $('drawerHistoryList').innerHTML = list.length ? list.map(s => `<button type="button" data-load-s="${state.sessions.indexOf(s)}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 text-xs truncate">${esc(s.title)}</button>`).join('') : '<div class="px-3 py-5 text-xs opacity-45">尚無對話紀錄</div>';
+      }
+
+      function renderSquadSheet() {
+        $('chatModeSelect').value = state.chatMode; $('depthSelect').value = state.depth; $('maxRoundsSelect').value = String(state.maxRounds);
+        $('rulesContainer').innerHTML = state.rules.map((r, i) => `<span class="px-2.5 py-1 rounded-full border border-white/15 text-[11px] inline-flex items-center gap-1">${esc(r)}<button type="button" data-rm-r="${i}">×</button></span>`).join('');
+        $('squadSheetList').innerHTML = Object.values(AGENTS).map(a => `<div class="rounded-2xl p-3 border border-white/12 bg-black/30 space-y-1.5 ${a.enabled ? '' : 'opacity-40'}"><div class="flex justify-between items-center"><span class="text-[11px] font-mono font-bold">${a.code} · ★${a.score}</span><button type="button" data-tgl-a="${a.id}" class="text-[10px] font-mono px-2 py-0.5 rounded-full border border-white/15">${a.enabled ? '開' : '關'}</button></div><button type="button" data-ping-a="${a.id}" class="text-left w-full"><div class="text-xs font-semibold">${a.name}</div><div class="text-[10px] opacity-60 truncate">${a.desc}</div></button></div>`).join('');
+      }
+
+      function openDataSheet(mode) {
+        state.dataSheetMode = mode;
+        $('dataSheetTitle').textContent = mode === 'memory' ? '跨對話長期記憶庫' : mode === 'tasks' ? '決策與實作待辦' : '本機文件知識庫 (RAG Lite)';
+        $('ragUploadWrap').classList.toggle('hidden', mode !== 'rag');
+        renderDataSheetList();
+        $('dataSheet').classList.remove('hidden');
+      }
+      function renderDataSheetList() {
+        const m = state.dataSheetMode;
+        if (m === 'memory') $('dataSheetList').innerHTML = state.memories.length ? state.memories.map((x, i) => `<div class="rounded-xl p-3 border border-white/12 text-xs flex justify-between gap-2"><span>${esc(x)}</span><button type="button" data-ds-del="${i}">×</button></div>`).join('') : '<div class="py-6 text-center text-xs opacity-50">尚無記憶</div>';
+        else if (m === 'tasks') $('dataSheetList').innerHTML = state.actionTasks.length ? state.actionTasks.map((t, i) => `<div class="rounded-xl p-3 border border-white/12 text-xs flex items-center justify-between gap-2"><button type="button" data-tk-chk="${i}" class="flex-1 text-left ${t.done ? 'line-through opacity-50' : ''}">${t.done ? '☑ ' : '☐ '}${esc(t.text)}</button><button type="button" data-tk-run="${i}" class="px-2 py-1 rounded-full btn-mono-primary text-[10px] font-bold">執行</button><button type="button" data-ds-del="${i}">×</button></div>`).join('') : '<div class="py-6 text-center text-xs opacity-50">尚無待辦</div>';
+        else $('dataSheetList').innerHTML = state.ragDocs.length ? state.ragDocs.map((d, i) => `<div class="rounded-xl p-3 border border-white/12 text-xs flex justify-between gap-2"><div class="min-w-0"><div class="font-mono font-bold truncate">${esc(d.name)}</div><div class="opacity-55 truncate">${esc(d.content.slice(0, 80))}</div></div><button type="button" data-ds-del="${i}">×</button></div>`).join('') : '<div class="py-6 text-center text-xs opacity-50">尚無匯入知識文件</div>';
+      }
+
+      function openCmdPalette() {
+        const cmds = [
+          { label: '切換至：對話室', fn: () => switchTab('chat') },
+          { label: '切換至：AI 金庫', fn: () => switchTab('vault') },
+          { label: '切換至：Code 與 GitHub 直推', fn: () => switchTab('code') },
+          { label: '切換至：成品工坊 (檔/圖/影)', fn: () => switchTab('studio') },
+          { label: '開啟／關閉：無痕對話模式', fn: () => $('toggleIncognitoBtn').click() },
+          { label: '開啟：純語音會議室', fn: () => $('voiceRoomOverlay').classList.remove('hidden') },
+          { label: '執行：一鍵系統連線健檢', fn: () => { openSettings(); $('runDiagBtn').click(); } }
+        ];
+        $('cmdList').innerHTML = cmds.map((c, i) => `<button type="button" data-cmd-i="${i}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10">${c.label}</button>`).join('');
+        $('cmdPalette').classList.remove('hidden'); $('cmdInput').focus();
+        $('cmdList').onclick = (e) => { const b = e.target.closest('[data-cmd-i]'); if (b) { $('cmdPalette').classList.add('hidden'); cmds[Number(b.dataset.cmdI)].fn(); } };
+      }
+
+      // Wire All Listeners
+      $('openDrawerBtn').addEventListener('click', () => { renderDrawer(); $('leftDrawerOverlay').classList.remove('hidden'); });
+      $('closeDrawerBtn').addEventListener('click', () => $('leftDrawerOverlay').classList.add('hidden'));
+      $('drawerBackdrop').addEventListener('click', () => $('leftDrawerOverlay').classList.add('hidden'));
+      $('drawerSearchInput').addEventListener('input', renderDrawer);
+      $('workspaceSelect').addEventListener('change', () => { state.workspace = $('workspaceSelect').value; renderHeader(); showToast(`已切換工作區：${state.workspace}`); });
+      $('addWorkspaceBtn').addEventListener('click', () => { const n = `專案-${state.workspaces.length + 1}`; state.workspaces.push(n); state.workspace = n; renderDrawer(); renderHeader(); showToast(`已建立新工作區：${n}`); });
+      $('openMemoryFromDrawerBtn').addEventListener('click', () => { $('leftDrawerOverlay').classList.add('hidden'); openDataSheet('memory'); });
+      $('openTasksFromDrawerBtn').addEventListener('click', () => { $('leftDrawerOverlay').classList.add('hidden'); openDataSheet('tasks'); });
+      $('openRagFromDrawerBtn').addEventListener('click', () => { $('leftDrawerOverlay').classList.add('hidden'); openDataSheet('rag'); });
+      $('closeDataSheetBtn').addEventListener('click', () => $('dataSheet').classList.add('hidden'));
+      $('dataSheetAddBtn').addEventListener('click', () => {
+        const v = $('dataSheetInput').value.trim(); if (!v) return; $('dataSheetInput').value = '';
+        if (state.dataSheetMode === 'memory') { state.memories.unshift(v); saveLS('nexus_long_term_memory', state.memories); }
+        else if (state.dataSheetMode === 'tasks') { state.actionTasks.unshift({ text: v, done: false }); saveLS('nexus_action_tasks', state.actionTasks); }
+        else { state.ragDocs.unshift({ name: `note-${Date.now()}.txt`, content: v }); saveLS('nexus_rag_docs', state.ragDocs); }
+        renderDataSheetList(); renderDrawer();
+      });
+      $('ragFileInput').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
+        r.onload = () => { state.ragDocs.unshift({ name: f.name, content: String(r.result || '').slice(0, 8000) }); saveLS('nexus_rag_docs', state.ragDocs); renderDataSheetList(); renderDrawer(); showToast(`已匯入知識庫：${f.name}`); };
+        r.readAsText(f);
+      });
+      $('dataSheetList').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-ds-del]');
+        if (del) {
+          const i = Number(del.dataset.dsDel);
+          if (state.dataSheetMode === 'memory') { state.memories.splice(i, 1); saveLS('nexus_long_term_memory', state.memories); }
+          else if (state.dataSheetMode === 'tasks') { state.actionTasks.splice(i, 1); saveLS('nexus_action_tasks', state.actionTasks); }
+          else { state.ragDocs.splice(i, 1); saveLS('nexus_rag_docs', state.ragDocs); }
+          renderDataSheetList(); renderDrawer(); return;
+        }
+        const chk = e.target.closest('[data-tk-chk]');
+        if (chk) { const i = Number(chk.dataset.tkChk); state.actionTasks[i].done = !state.actionTasks[i].done; saveLS('nexus_action_tasks', state.actionTasks); renderDataSheetList(); return; }
+        const run = e.target.closest('[data-tk-run]');
+        if (run) { const t = state.actionTasks[Number(run.dataset.tkRun)]; $('dataSheet').classList.add('hidden'); switchTab('chat'); $('chatInput').value = `請實作此待辦：${t.text}`; $('chatComposerForm').dispatchEvent(new Event('submit', { cancelable: true })); }
+      });
+
+      $('newChatBtn').addEventListener('click', () => {
+        if (state.messages.length && !state.incognito) { state.sessions.unshift({ title: `${state.workspace}: ${state.mission.slice(0, 20)}`, messages: [...state.messages] }); saveLS('nexus_chat_sessions', state.sessions.slice(0, 25)); }
+        stopLoop(); state.messages = []; renderChat(); $('leftDrawerOverlay').classList.add('hidden'); switchTab('chat');
+      });
+      $('drawerHistoryList').addEventListener('click', (e) => { const b = e.target.closest('[data-load-s]'); if (b) { const s = state.sessions[Number(b.dataset.loadS)]; if (s) { state.messages = [...s.messages]; renderChat(); $('leftDrawerOverlay').classList.add('hidden'); switchTab('chat'); } } });
+
+      // Header & Chat Controls
+      $('liveActivityPill').addEventListener('click', () => { if (state.tab !== 'chat') switchTab('chat'); else openSettings(); });
+      $('toggleIncognitoBtn').addEventListener('click', () => { state.incognito = !state.incognito; renderHeader(); renderChat(); showToast(state.incognito ? '已開啟無痕模式（不留紀錄）' : '已關閉無痕模式'); });
+      $('toggleReplayFilterBtn').addEventListener('click', () => { state.replayOnly = !state.replayOnly; renderChat(); });
+      $('makeSummaryCardBtn').addEventListener('click', () => {
+        const adopted = state.messages.filter(m => m.adopted);
+        const summary = adopted.length ? `已採納決策 (${adopted.length} 項)：\n` + adopted.map((m, i) => `${i + 1}. ${m.text.slice(0, 80)}`).join('\n') : `目前共討論 ${state.messages.length} 則，建議點擊「採納+1」標記關鍵決策。`;
+        state.messages.push({ id: `sum-${Date.now()}`, agentId: 'arch', agentCode: 'SUMMARY', text: summary, time: nowTime(), isSummary: true });
+        renderChat();
+      });
+
+      // Plus Popover & Multimodal Attachment
+      $('composerPlusBtn').addEventListener('click', () => $('plusMenu').classList.toggle('hidden'));
+      $('pmVoiceRoomBtn').addEventListener('click', () => { $('plusMenu').classList.add('hidden'); $('voiceRoomOverlay').classList.remove('hidden'); });
+      $('openVoiceRoomWelcomeBtn').addEventListener('click', () => $('voiceRoomOverlay').classList.remove('hidden'));
+      $('closeVoiceRoomBtn').addEventListener('click', () => $('voiceRoomOverlay').classList.add('hidden'));
+      $('vrToggleLoopBtn').addEventListener('click', () => state.running ? stopLoop() : startLoop());
+      $('vrSpeakBtn').addEventListener('click', () => $('voiceMicBtn').click());
+      $('pmPromptsBtn').addEventListener('click', () => {
+        $('plusMenu').classList.add('hidden');
+        $('promptLibList').innerHTML = PROMPT_LIB.map((p, i) => `<button type="button" data-use-pl="${i}" class="w-full text-left app-card rounded-2xl p-3.5 hover:opacity-85"><div class="text-xs font-bold">${p.title}</div><div class="text-[11px] opacity-60 mt-0.5">${p.text}</div></button>`).join('');
+        $('promptsSheet').classList.remove('hidden');
+      });
+      $('closePromptsSheetBtn').addEventListener('click', () => $('promptsSheet').classList.add('hidden'));
+      $('promptLibList').addEventListener('click', (e) => { const b = e.target.closest('[data-use-pl]'); if (b) { $('promptsSheet').classList.add('hidden'); $('chatInput').value = PROMPT_LIB[Number(b.dataset.usePl)].text; $('chatComposerForm').dispatchEvent(new Event('submit', { cancelable: true })); } });
+      $('pmSquadBtn').addEventListener('click', () => { $('plusMenu').classList.add('hidden'); renderSquadSheet(); $('squadSheet').classList.remove('hidden'); });
+      $('pmRagBtn').addEventListener('click', () => { $('plusMenu').classList.add('hidden'); openDataSheet('rag'); });
+      $('pmPrintBtn').addEventListener('click', () => { $('plusMenu').classList.add('hidden'); window.print(); });
+      $('printVaultBtn').addEventListener('click', () => window.print());
+
+      $('multimodalFileInput').addEventListener('change', (e) => {
+        $('plusMenu').classList.add('hidden');
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        if (f.type.startsWith('image/')) {
+          r.onload = () => {
+            const b64 = String(r.result || '').split(',')[1] || '';
+            state.attachment = { name: f.name, mime: f.type, imageBase64: b64 };
+            $('attachmentName').textContent = f.name; $('attachmentPreviewBar').classList.remove('hidden');
+            showToast(`已附加圖片 ${f.name}，送出後 AI 將看圖分析`);
+          };
+          r.readAsDataURL(f);
+        } else {
+          r.onload = () => {
+            state.attachment = { name: f.name, text: String(r.result || '') };
+            $('attachmentName').textContent = f.name; $('attachmentPreviewBar').classList.remove('hidden');
+            showToast(`已附加檔案 ${f.name}`);
+          };
+          r.readAsText(f);
+        }
+      });
+      $('clearAttachBtn').addEventListener('click', () => { state.attachment = null; $('attachmentPreviewBar').classList.add('hidden'); });
+
+      // Draft auto-save
+      $('chatInput').addEventListener('input', () => saveLS('nexus_draft_input', $('chatInput').value));
+
+      // Squad Sheet Events
+      $('openSquadSheetBtn').addEventListener('click', () => { renderSquadSheet(); $('squadSheet').classList.remove('hidden'); });
+      $('closeSquadSheetBtn').addEventListener('click', () => $('squadSheet').classList.add('hidden'));
+      $('chatModeSelect').addEventListener('change', () => { state.chatMode = $('chatModeSelect').value; renderChat(); showToast('已切換討論模式'); });
+      $('depthSelect').addEventListener('change', () => { state.depth = $('depthSelect').value; renderChat(); });
+      $('maxRoundsSelect').addEventListener('change', () => { state.maxRounds = Number($('maxRoundsSelect').value) || 0; });
+      $('addRuleBtn').addEventListener('click', () => { const v = $('ruleInput').value.trim(); if (v) { state.rules.push(v); $('ruleInput').value = ''; renderSquadSheet(); } });
+      $('rulesContainer').addEventListener('click', (e) => { const b = e.target.closest('[data-rm-r]'); if (b) { state.rules.splice(Number(b.dataset.rmR), 1); renderSquadSheet(); } });
+      $('squadSheetList').addEventListener('click', (e) => {
+        const t = e.target.closest('[data-tgl-a]'); if (t && AGENTS[t.dataset.tglA]) { AGENTS[t.dataset.tglA].enabled = !AGENTS[t.dataset.tglA].enabled; renderSquadSheet(); renderHeader(); return; }
+        const p = e.target.closest('[data-ping-a]'); if (p && AGENTS[p.dataset.pingA]) { state.priorityAgentId = p.dataset.pingA; $('squadSheet').classList.add('hidden'); showToast(`已點名 ${AGENTS[p.dataset.pingA].name} 下一位接話`); }
+      });
+
+      // Chat Form & Message Actions
+      $('chatComposerForm').addEventListener('submit', (e) => {
+        e.preventDefault(); $('plusMenu').classList.add('hidden');
+        const txt = $('chatInput').value.trim(); if (!txt && !state.attachment) return;
+        if (isExternalMutation(txt)) { showToast('已攔截：禁止操作任何外站'); return; }
+        $('chatInput').value = ''; saveLS('nexus_draft_input', '');
+        const msgText = txt || `請分析我附加的檔案：${state.attachment.name}`;
+        if (!state.messages.length) state.mission = msgText;
+        state.pendingInjection = msgText;
+        state.messages.push({ id: `u-${Date.now()}`, agentId: 'user', agentCode: 'USER', text: msgText, time: nowTime() });
+        renderChat(); startLoop();
+      });
+      document.querySelectorAll('.quick-prompt-btn').forEach(b => b.addEventListener('click', () => { $('chatInput').value = b.dataset.quick; $('chatComposerForm').dispatchEvent(new Event('submit', { cancelable: true })); }));
+      $('startLoopMiniBtn').addEventListener('click', () => state.running ? stopLoop() : startLoop());
+      $('stopLoopBtn').addEventListener('click', () => { stopLoop(); showToast('已中斷對話'); });
+      $('rollbackSiteBtn').addEventListener('click', () => { $('aiSelfModBanner').classList.add('hidden'); showToast('已還原 v0'); });
+
+      $('voiceMicBtn').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast('此瀏覽器不支援語音辨識'); return; }
+        const rec = new SR(); rec.lang = 'zh-TW'; showToast('請開始說話...');
+        rec.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ''; if (t) { $('chatInput').value = t; $('chatComposerForm').dispatchEvent(new Event('submit', { cancelable: true })); } };
+        rec.start();
+      });
+
+      $('chatMessages').addEventListener('click', (e) => {
+        const getM = (id) => state.messages.find(x => x.id === id);
+        const cp = e.target.closest('[data-copy-m]'); if (cp) { const m = getM(cp.dataset.copyM); if (m) copyText(m.text); return; }
+        const sp = e.target.closest('[data-speak-m]'); if (sp) { const m = getM(sp.dataset.speakM); if (m) speakText(m.text); return; }
+        const ad = e.target.closest('[data-adopt-m]'); if (ad) { const m = getM(ad.dataset.adoptM); if (m) { m.adopted = !m.adopted; if (AGENTS[m.agentId]) AGENTS[m.agentId].score += m.adopted ? 1 : -1; renderChat(); showToast(m.adopted ? '已採納並加分' : '已取消採納'); } return; }
+        const mm = e.target.closest('[data-mem-m]'); if (mm) { const m = getM(mm.dataset.memM); if (m) { state.memories.unshift(m.text.slice(0, 140)); saveLS('nexus_long_term_memory', state.memories); showToast('已存入長期記憶'); } return; }
+        const br = e.target.closest('[data-branch-m]'); if (br) { const idx = state.messages.findIndex(x => x.id === br.dataset.branchM); if (idx >= 0) { state.sessions.unshift({ title: '分支前備份', messages: [...state.messages] }); state.messages = state.messages.slice(0, idx + 1); renderChat(); showToast('已建立新對話分支（原對話已備份）'); } return; }
+        const tk = e.target.closest('[data-task-m]'); if (tk) { const m = getM(tk.dataset.taskM); if (m) { state.actionTasks.unshift({ text: m.text.slice(0, 120), done: false }); saveLS('nexus_action_tasks', state.actionTasks); showToast('已轉入實作待辦'); } return; }
+        const st = e.target.closest('[data-studio-m]'); if (st) { const m = getM(st.dataset.studioM); if (m) { $('studioFilePrompt').value = m.text; $('videoScriptInput').value = m.text; switchTab('studio'); showToast('已帶入成品工坊'); } }
+      });
+
+      // Vault Sub-tabs & Forms
+      document.querySelectorAll('.vtab-btn').forEach(b => b.addEventListener('click', () => {
+        const t = b.dataset.vtab;
+        document.querySelectorAll('.vtab-btn').forEach(x => x.className = x.dataset.vtab === t ? 'vtab-btn py-2 rounded-xl btn-mono-primary text-xs font-bold' : 'vtab-btn py-2 rounded-xl opacity-70 text-xs font-semibold');
+        $('vaultPanelLedger').classList.toggle('hidden', t !== 'ledger'); $('vaultPanelCalc').classList.toggle('hidden', t !== 'calc'); $('vaultPanelCatalog').classList.toggle('hidden', t !== 'catalog');
+      }));
+      ['calcPrice', 'calcFixed', 'calcFee'].forEach(id => $(id).addEventListener('input', updateCalc));
+      $('productForm').addEventListener('submit', (e) => {
+        e.preventDefault(); state.products.unshift({ name: $('prodName').value.trim(), price: Number($('prodPrice').value) || 0, link: $('prodLink').value.trim() });
+        saveLS('nexus_products', state.products); $('prodName').value = ''; $('prodPrice').value = ''; $('prodLink').value = ''; renderProducts(); showToast('已加入真實商品目錄');
+      });
+      $('productList').addEventListener('click', (e) => { const b = e.target.closest('[data-rm-prod]'); if (b) { state.products.splice(Number(b.dataset.rmProd), 1); saveLS('nexus_products', state.products); renderProducts(); } });
+
+      function toggleBankLockWithConfirm() {
+        if (state.bankLock) askConfirm('解除 AI 金庫銀行鎖？', '解除後將允許登錄提領至外部銀行的帳目，確定要解除嗎？', () => { state.bankLock = false; renderVault(); showToast('已暫時解除銀行鎖'); });
+        else { state.bankLock = true; renderVault(); showToast('已重新鎖定 AI 金庫'); }
+      }
+      $('toggleBankLockBtn').addEventListener('click', toggleBankLockWithConfirm);
+      $('swVaultLock').addEventListener('click', toggleBankLockWithConfirm);
+      $('vaultTxForm').addEventListener('submit', (e) => {
+        e.preventDefault(); const type = $('txType').value, amount = parseFloat($('txAmount').value), source = $('txSource').value.trim();
+        if (!Number.isFinite(amount) || amount <= 0 || !source) return;
+        if (type === 'withdraw' && state.bankLock) { showToast('銀行鎖開啟中，請先雙重簽核解鎖'); return; }
+        state.vaultLedger.push({ time: nowTime(), type, amount, source }); saveLS('nexus_real_vault_ledger', state.vaultLedger);
+        $('txAmount').value = ''; $('txSource').value = ''; renderVault(); notifyWebhook(`AI 金庫新帳目 (${type}): ${fmtUsd(amount)} - ${source}`); showToast(`已寫入 ${fmtUsd(amount)}`);
+      });
+      $('clearLedgerBtn').addEventListener('click', () => { state.vaultLedger = []; saveLS('nexus_real_vault_ledger', []); renderVault(); });
+      $('exportLedgerBtn').addEventListener('click', () => downloadFile('nexus-vault.json', JSON.stringify(state.vaultLedger, null, 2), 'application/json'));
+      $('importLedgerFile').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
+        r.onload = () => { try { const arr = JSON.parse(String(r.result || '[]')); if (Array.isArray(arr)) arr.forEach(x => { if (Number(x.amount) > 0) state.vaultLedger.push({ time: x.time || nowTime(), type: x.type || 'inflow', amount: Number(x.amount), source: String(x.source || '匯入') }); }); saveLS('nexus_real_vault_ledger', state.vaultLedger); renderVault(); showToast('已匯入帳本'); } catch (_) { showToast('JSON 格式無效'); } };
+        r.readAsText(f);
+      });
+
+      // Code Tab: Preview, Fullscreen, GitHub Direct Push, JS Sandbox, API Tester, Multi-File ZIP
+      document.querySelectorAll('.codetab-btn').forEach(b => b.addEventListener('click', () => {
+        const t = b.dataset.codetab;
+        document.querySelectorAll('.codetab-btn').forEach(x => x.className = x.dataset.codetab === t ? 'codetab-btn py-2 rounded-xl btn-mono-primary text-[11px] font-bold' : 'codetab-btn py-2 rounded-xl opacity-70 text-[11px] font-semibold');
+        $('codePanelAi').classList.toggle('hidden', t !== 'ai'); $('codePanelGh').classList.toggle('hidden', t !== 'gh');
+        $('codePanelSandbox').classList.toggle('hidden', t !== 'sandbox'); $('codePanelMods').classList.toggle('hidden', t !== 'mods');
+      }));
+      let codePrev = false;
+      $('toggleCodePreviewBtn').addEventListener('click', () => {
+        codePrev = !codePrev; $('codeDisplay').classList.toggle('hidden', codePrev); $('codePreviewFrame').classList.toggle('hidden', !codePrev);
+        $('toggleCodePreviewBtn').textContent = codePrev ? '看原始碼' : '即時預覽';
+        if (codePrev) $('codePreviewFrame').srcdoc = $('codeDisplay').textContent;
+      });
+      $('fullscreenCodeBtn').addEventListener('click', () => { $('codeDisplay').classList.toggle('max-h-[52vh]'); $('codeDisplay').classList.toggle('max-h-[82vh]'); });
+      $('copyCodeBtn').addEventListener('click', () => copyText($('codeDisplay').textContent));
+      $('fileTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-fid]'); if (b) { state.activeFileId = b.dataset.fid; renderCodeTab(); } });
+      $('selfModLogList').addEventListener('click', (e) => { const b = e.target.closest('[data-rsnap]'); if (b) { const s = state.snapshots[Number(b.dataset.rsnap)]; if (s) { $('aiHeroHeadline').textContent = s.headline; $('aiHeroSubtext').textContent = s.subtext; $('aiSelfModBanner').classList.remove('hidden'); showToast(`已還原至 ${s.ver}`); } } });
+
+      $('exportMultiZipBtn').addEventListener('click', () => {
+        const list = state.files.length ? state.files : [{ name: 'README.md', content: `# ${state.workspace}\n\n${state.mission}` }];
+        const blob = buildSimpleZip(list);
+        const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = `nexus-project-${Date.now()}.zip`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+        showToast(`已打包 ${list.length} 個檔案為 .zip`);
+      });
+
+      // Real GitHub Direct Push API
+      $('ghPushBtn').addEventListener('click', () => {
+        const repo = $('ghRepoInput').value.trim(), path = $('ghPathInput').value.trim(), token = $('ghTokenInput').value.trim();
+        const content = $('codeDisplay').textContent;
+        if (!repo || !path || !token) { showToast('請填寫 Repo、檔案路徑與 GitHub Token'); return; }
+        askConfirm('確認推送程式碼至 GitHub？', `即將把 ${path} 推送至 ${repo}，Vercel 收到後將自動重新部署。`, async () => {
+          try {
+            const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+            let sha = undefined;
+            const check = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+            if (check.ok) { const j = await check.json(); sha = j.sha; }
+            const b64 = btoa(unescape(encodeURIComponent(content)));
+            const res = await fetch(apiUrl, {
+              method: 'PUT',
+              headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+              body: JSON.stringify({ message: `Update ${path} via NEXUS 24/7`, content: b64, sha })
+            });
+            if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+            showToast(`已成功直推 ${path} 至 ${repo}！`);
+            notifyWebhook(`已成功直推 ${path} 至 GitHub ${repo}`);
+          } catch (err) { showToast(`推送失敗：${err.message}`); }
+        });
+      });
+
+      // JS Sandbox + Auto-Fix Loop
+      $('runJsBtn').addEventListener('click', () => {
+        const code = $('jsSandboxInput').value;
+        const logs = [];
+        const fakeConsole = { log: (...a) => logs.push(a.map(String).join(' ')) };
+        try {
+          const fn = new Function('console', code);
+          fn(fakeConsole);
+          $('jsSandboxOutput').textContent = logs.join('\n') || '✓ 執行完成（無 console 輸出）';
+          $('autoFixJsBtn').classList.add('hidden'); state.lastJsError = '';
+        } catch (err) {
+          state.lastJsError = String(err.stack || err.message);
+          $('jsSandboxOutput').textContent = `ERROR: ${err.message}`;
+          $('autoFixJsBtn').classList.remove('hidden');
+        }
+      });
+      $('autoFixJsBtn').addEventListener('click', () => {
+        switchTab('chat');
+        $('chatInput').value = `沙盒執行報錯，請全端 AI 幫我修復這段程式碼：\n錯誤：${state.lastJsError}\n程式碼：${$('jsSandboxInput').value}`;
+        $('chatComposerForm').dispatchEvent(new Event('submit', { cancelable: true }));
+      });
+
+      // Mini API Tester
+      $('runApiTestBtn').addEventListener('click', async () => {
+        const u = $('apiTestUrl').value.trim(), m = $('apiTestMethod').value; if (!u) return;
+        const t0 = performance.now(); $('apiTestOutput').textContent = '發送中...';
+        try {
+          const res = await fetch(u, { method: m }); const ms = Math.round(performance.now() - t0);
+          const txt = await res.text();
+          $('apiTestOutput').textContent = `HTTP ${res.status} · ${ms}ms\n\n${txt.slice(0, 1200)}`;
+        } catch (err) { $('apiTestOutput').textContent = `失敗：${err.message}`; }
+      });
+
+      $('downloadBackendKitBtn').addEventListener('click', () => {
+        downloadFile('nexus-24-7-backend-kit.md', '# NEXUS 24/7 Docker + Supabase + Inbound Webhook Kit\n\n請參考專案壓縮檔內完整 docker-compose.yml 與 worker/autonomous-loop.ts。');
+      });
+
+      // Studio Tabs & Real File (+Multi-Lang) / Photo / Video
+      document.querySelectorAll('.studiotab-btn').forEach(b => b.addEventListener('click', () => {
+        const t = b.dataset.studiotab;
+        document.querySelectorAll('.studiotab-btn').forEach(x => x.className = x.dataset.studiotab === t ? 'studiotab-btn py-2.5 rounded-xl btn-mono-primary text-xs font-bold' : 'studiotab-btn py-2.5 rounded-xl opacity-70 text-xs font-semibold');
+        $('studioViewFile').classList.toggle('hidden', t !== 'file'); $('studioViewPhoto').classList.toggle('hidden', t !== 'photo'); $('studioViewVideo').classList.toggle('hidden', t !== 'video');
+      }));
+
+      let lastFileText = '';
+      $('genFileBtn').addEventListener('click', async () => {
+        const p = $('studioFilePrompt').value.trim(), lang = $('studioLangSelect').value; if (!p) { showToast('請輸入檔案描述'); return; }
+        $('studioFileStatus').textContent = 'AI 生成中...';
+        try {
+          const { text, tokens } = await runWithFailover(AGENTS.dev, `請使用「${lang}」直接輸出檔案 ${$('studioFileName').value} 的完整純內容（不要多餘解釋）：${p}`, 'st-' + Date.now());
+          state.realTokens += tokens; lastFileText = text;
+          $('studioFilePreview').textContent = text; $('studioFileStatus').textContent = `已完成 (${tokens} tokens)`;
+          state.files.push({ id: `f-${Date.now()}`, name: $('studioFileName').value || 'output.html', content: text });
+          state.activeFileId = state.files[state.files.length - 1].id;
+          renderCodeTab(); renderVault();
+        } catch (e) { $('studioFileStatus').textContent = e.message; showToast(e.message); }
+      });
+      let sPrev = false;
+      $('previewStudioHtmlBtn').addEventListener('click', () => {
+        sPrev = !sPrev; $('studioFilePreview').classList.toggle('hidden', sPrev); $('studioHtmlFrame').classList.toggle('hidden', !sPrev);
+        $('previewStudioHtmlBtn').textContent = sPrev ? '看原始碼' : '即時預覽';
+        if (sPrev) $('studioHtmlFrame').srcdoc = lastFileText || '<body style="background:#000;color:#fff;padding:20px;">請先生成 HTML</body>';
+      });
+      $('downloadStudioFileBtn').addEventListener('click', () => { if (lastFileText) downloadFile($('studioFileName').value || 'output.md', lastFileText); else showToast('請先生成檔案'); });
+
+      let lastPhoto = '';
+      $('genPhotoBtn').addEventListener('click', async () => {
+        const p = $('photoPromptInput').value.trim(); if (!p) { showToast('請輸入描述'); return; }
+        const c = $('photoCanvas'), ctx = c.getContext('2d');
+        if ($('photoModeSelect').value === 'local') {
+          $('photoApiImg').classList.add('hidden'); c.classList.remove('hidden');
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1080, 1080);
+          ctx.strokeStyle = '#FFF'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(540, 440, 150, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#FFF'; ctx.font = 'bold 54px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(p.slice(0, 16), 540, 740);
+          lastPhoto = c.toDataURL('image/png'); $('photoStatus').textContent = '已完成 1080×1080 黑白海報 ($0)';
+        } else {
+          if (!state.geminiApiKey) { showToast('請先填入 Gemini API Key'); return; }
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(state.geminiApiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ instances: [{ prompt: p }], parameters: { sampleCount: 1 } }) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const d = await res.json(); lastPhoto = `data:image/png;base64,${d.predictions[0].bytesBase64Encoded}`;
+            $('photoApiImg').src = lastPhoto; c.classList.add('hidden'); $('photoApiImg').classList.remove('hidden'); $('photoStatus').textContent = '已完成 Imagen 生成';
+          } catch (e) { $('photoStatus').textContent = e.message; }
+        }
+      });
+      $('downloadPhotoBtn').addEventListener('click', () => { if (!lastPhoto) return; const a = document.createElement('a'); a.href = lastPhoto; a.download = `nexus-${Date.now()}.png`; document.body.appendChild(a); a.click(); a.remove(); });
+
+      const fmtDur = (s) => s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分鐘${s === 3600 ? ' (1小時)' : ''}`;
+      $('videoDurationSlider').addEventListener('input', () => { $('videoDurationLabel').textContent = fmtDur(Number($('videoDurationSlider').value)); });
+      document.querySelectorAll('.vpreset-btn').forEach(b => b.addEventListener('click', () => { $('videoDurationSlider').value = b.dataset.vsec; $('videoDurationLabel').textContent = fmtDur(Number(b.dataset.vsec)); }));
+      let rec = null, raf = null, chunks = [];
+      $('startVideoRenderBtn').addEventListener('click', () => {
+        const c = $('videoCanvas'), ctx = c.getContext('2d'), total = Number($('videoDurationSlider').value) || 15;
+        const title = $('videoTitleInput').value.trim() || 'NEXUS 24/7', lines = $('videoScriptInput').value.split('\n').map(x => x.trim()).filter(Boolean);
+        if (!c.captureStream || typeof MediaRecorder === 'undefined') { showToast('請改用下方 FFmpeg 1 小時腳本'); return; }
+        chunks = []; $('videoDownloadLink').classList.add('hidden');
+        rec = new MediaRecorder(c.captureStream(30));
+        rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => { if (raf) cancelAnimationFrame(raf); const blob = new Blob(chunks, { type: 'video/webm' }); $('videoDownloadLink').href = URL.createObjectURL(blob); $('videoDownloadLink').classList.remove('hidden'); $('videoRenderStatus').textContent = `完成 (${(blob.size / 1024 / 1024).toFixed(2)} MB)`; $('startVideoRenderBtn').disabled = false; $('stopVideoRenderBtn').disabled = true; };
+        rec.start(500); $('startVideoRenderBtn').disabled = true; $('stopVideoRenderBtn').disabled = false;
+        const t0 = performance.now();
+        function draw(now) {
+          const el = (now - t0) / 1000, pct = Math.min(1, el / total);
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 960, 540);
+          ctx.fillStyle = '#FFF'; ctx.font = 'bold 20px monospace'; ctx.textAlign = 'left'; ctx.fillText(title, 36, 48);
+          ctx.textAlign = 'right'; ctx.fillText(`${Math.floor(el)}s / ${total}s`, 924, 48);
+          ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(lines[Math.min(lines.length - 1, Math.floor(pct * Math.max(1, lines.length)))] || title, 480, 270);
+          ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(36, 500, 888, 6);
+          ctx.fillStyle = '#FFF'; ctx.fillRect(36, 500, 888 * pct, 6);
+          $('videoRenderStatus').textContent = `錄製中 ${Math.floor(el)}s / ${total}s`;
+          if (el >= total) { if (rec.state === 'recording') rec.stop(); return; }
+          raf = requestAnimationFrame(draw);
+        }
+        raf = requestAnimationFrame(draw);
+      });
+      $('stopVideoRenderBtn').addEventListener('click', () => { if (rec && rec.state === 'recording') rec.stop(); });
+      $('exportFfmpegBtn').addEventListener('click', () => { const s = Number($('videoDurationSlider').value) || 3600; downloadFile('render-1hour-video.sh', `#!/bin/bash\nffmpeg -y -f lavfi -i "color=c=black:s=1920x1080:r=30:d=${s}" -c:v libx264 -preset veryfast -pix_fmt yuv420p nexus_${s}s.mp4\n`); showToast('已匯出 1 小時 FFmpeg 腳本'); });
+
+      // Settings + System Diagnostics
+      function openSettings() {
+        $('leftDrawerOverlay').classList.add('hidden');
+        $('customEndpointInput').value = state.customEndpoint; $('customModelInput').value = state.customModel; $('customKeyInput').value = state.customKey;
+        $('geminiKeyInput').value = state.geminiApiKey; $('modelSelect').value = state.geminiModel; $('intervalSelect').value = String(state.intervalMs);
+        $('notifyWebhookInput').value = state.notifyWebhook; $('settingsModal').classList.remove('hidden');
+      }
+      $('openSettingsFromDrawerBtn').addEventListener('click', openSettings);
+      $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+      $('fillGroqPresetBtn').addEventListener('click', () => { $('customEndpointInput').value = 'https://api.groq.com/openai/v1/chat/completions'; $('customModelInput').value = 'llama-3.1-8b-instant'; showToast('已帶入 Groq 免費極速端點'); });
+      $('saveSettingsBtn').addEventListener('click', () => {
+        state.customEndpoint = $('customEndpointInput').value.trim(); state.customModel = $('customModelInput').value.trim(); state.customKey = $('customKeyInput').value.trim();
+        state.geminiApiKey = $('geminiKeyInput').value.trim(); state.geminiModel = $('modelSelect').value; state.intervalMs = Number($('intervalSelect').value) || 12000;
+        state.notifyWebhook = $('notifyWebhookInput').value.trim();
+        saveLS('nexus_custom_endpoint', state.customEndpoint); saveLS('nexus_custom_model', state.customModel); saveLS('nexus_custom_key', state.customKey);
+        saveLS('nexus_real_gemini_key', state.geminiApiKey); saveLS('nexus_notify_webhook', state.notifyWebhook);
+        renderHeader(); $('settingsModal').classList.add('hidden'); showToast('設定已儲存');
+      });
+
+      $('runDiagBtn').addEventListener('click', () => {
+        const box = $('diagResultBox'); box.classList.remove('hidden');
+        box.innerHTML = [
+          `<div>• 備援池引擎：${getFailoverPool().join(' → ').toUpperCase() || '尚未設定'}</div>`,
+          `<div>• WebGPU 本機算力：${'gpu' in navigator ? '可用 ✓' : '不支援（建議用 Groq / Gemini）'}</div>`,
+          `<div>• 語音辨識／朗讀：${(window.SpeechRecognition || window.webkitSpeechRecognition) ? '可用 ✓' : '部分支援'} / ${'speechSynthesis' in window ? '可用 ✓' : '無'}</div>`,
+          `<div>• WebAuthn Passkey：${window.PublicKeyCredential ? '支援 ✓' : '無'}</div>`,
+          `<div>• 記憶 / 知識庫 / 帳本：${state.memories.length} 條 / ${state.ragDocs.length} 份 / ${state.vaultLedger.length} 筆</div>`
+        ].join('');
+      });
+
+      $('swHaptic').addEventListener('click', () => { state.haptic = !state.haptic; $('swHaptic').classList.toggle('on', state.haptic); });
+      $('swAutoSpeak').addEventListener('click', () => { state.autoSpeak = !state.autoSpeak; $('swAutoSpeak').classList.toggle('on', state.autoSpeak); });
+      document.querySelectorAll('.theme-card').forEach(c => c.addEventListener('click', () => applyTheme(c.dataset.theme)));
+      document.querySelectorAll('.fsize-btn').forEach(b => b.addEventListener('click', () => applyFontSize(b.dataset.fsize)));
+      $('backupAllBtn').addEventListener('click', () => {
+        downloadFile(`nexus-backup-${Date.now()}.json`, JSON.stringify({ rules: state.rules, memories: state.memories, actionTasks: state.actionTasks, ragDocs: state.ragDocs, products: state.products, vaultLedger: state.vaultLedger, sessions: state.sessions, snapshots: state.snapshots }, null, 2), 'application/json');
+        showToast('已下載全機備份');
+      });
+      $('restoreAllFile').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
+        r.onload = () => {
+          try {
+            const d = JSON.parse(String(r.result || '{}'));
+            if (Array.isArray(d.memories)) { state.memories = d.memories; saveLS('nexus_long_term_memory', d.memories); }
+            if (Array.isArray(d.actionTasks)) { state.actionTasks = d.actionTasks; saveLS('nexus_action_tasks', d.actionTasks); }
+            if (Array.isArray(d.ragDocs)) { state.ragDocs = d.ragDocs; saveLS('nexus_rag_docs', d.ragDocs); }
+            if (Array.isArray(d.products)) { state.products = d.products; saveLS('nexus_products', d.products); }
+            if (Array.isArray(d.vaultLedger)) { state.vaultLedger = d.vaultLedger; saveLS('nexus_real_vault_ledger', d.vaultLedger); }
+            if (Array.isArray(d.sessions)) { state.sessions = d.sessions; saveLS('nexus_chat_sessions', d.sessions); }
+            renderVault(); renderDrawer(); showToast('全機備份還原成功');
+          } catch (_) { showToast('備份檔格式錯誤'); }
+        };
+        r.readAsText(f);
+      });
+
+      // Auth
+      function saveAuthUser(u) { state.user = u; saveLS('nexus_auth_user', u); renderAuthUI(); $('authOverlay').classList.add('hidden'); }
+      function renderAuthUI() {
+        const u = state.user, name = u ? u.name : '詠雄', ch = name.slice(0, 1).toUpperCase();
+        $('drawerAvatarChar').textContent = ch; $('settingsAvatarChar').textContent = ch;
+        $('drawerUserName').textContent = name; $('settingsUserName').textContent = name;
+        $('settingsUserEmail').textContent = u ? (u.email || 'Passkey 驗證') : '本機模式';
+        const h = new Date().getHours();
+        $('greetingText').textContent = `${h < 12 ? '早安' : h < 18 ? '午安' : '晚安'}，${name}`;
+      }
+      $('authPasskeyBtn').addEventListener('click', async () => {
+        if (!window.PublicKeyCredential || !navigator.credentials) { showToast('請於正式 HTTPS 網址使用 Face ID'); return; }
+        try {
+          const ch = new Uint8Array(32); crypto.getRandomValues(ch); const uid = new Uint8Array(16); crypto.getRandomValues(uid);
+          const cred = await navigator.credentials.create({ publicKey: { challenge: ch, rp: { name: 'NEXUS 24/7', id: window.location.hostname || 'localhost' }, user: { id: uid, name: 'owner@nexus', displayName: $('authNameInput').value.trim() || '詠雄' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 45000 } });
+          if (cred) { saveAuthUser({ name: $('authNameInput').value.trim() || '詠雄', email: 'Face ID / Passkey', method: 'passkey' }); showToast('Passkey 驗證成功'); }
+        } catch (_) { showToast('已取消或裝置不支援 Passkey'); }
+      });
+      $('authEmailForm').addEventListener('submit', (e) => { e.preventDefault(); const em = $('authEmailInput').value.trim(), nm = $('authNameInput').value.trim() || em.split('@')[0] || '詠雄'; saveAuthUser({ name: nm, email: em, method: 'email' }); });
+      $('authGuestBtn').addEventListener('click', () => saveAuthUser({ name: '詠雄', email: '本機模式', method: 'guest' }));
+      $('openLoginFromSettingsBtn').addEventListener('click', () => { $('settingsModal').classList.add('hidden'); $('authOverlay').classList.remove('hidden'); });
+      $('signOutBtn').addEventListener('click', () => { stopLoop(); state.user = null; try { localStorage.removeItem('nexus_auth_user'); } catch (_) {} $('settingsModal').classList.add('hidden'); renderAuthUI(); $('authOverlay').classList.remove('hidden'); });
+
+      // Boot
+      applyTheme(state.theme);
+      applyFontSize(state.fontSize);
+      renderHeader();
+      renderChat();
+      renderVault();
+      renderCodeTab();
+      renderDrawer();
+      renderAuthUI();
+      if (!state.user) $('authOverlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
