@@ -1,0 +1,28 @@
+:root {
+  --bg-main: #000000;
+  --bg-sidebar: #060608;
+  --bg-card: #0B0B0E;
+  --bg-elevated: #121216;
+  --bg-pill: rgba(16, 16, 20, 0.92);
+  --border-hair: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --text-primary: #FFFFFF;
+  --text-secondary: #A1A1AA;
+  --btn-primary-bg: #FFFFFF;
+  --btn-primary-fg: #000000;
+  --font-scale: 15px;
+}
+
+html.light-theme {
+  --bg-main: #F6F5F1;
+  --bg-sidebar: #ECEAE4;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F1EFEA;
+  --bg-pill: rgba(255, 255, 255, 0.94);
+  --border-hair: rgba(0, 0, 0, 0.10);
+  --border-strong: rgba(0, 0, 0, 0.24);
+  --text-primary: #09090B;
+  --text-secondary: #52525B;
+  --btn-primary-bg: #000000;
+  --btn-primary-fg: #FFFFFF;
+}
